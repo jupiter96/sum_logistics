@@ -43,7 +43,7 @@ XCADDY_ARGS="--with github.com/dunglas/caddy-cbrotli@v1.0.1"
 
 OS="$(uname -s | tr '[:upper:]' '[:lower:]')"
 ARCH="$(uname -m)"
-BINARY_NAME="summit_logistics-$OS-$ARCH"
+BINARY_NAME="fleetbase$OS-$ARCH"
 
 log "Binary will be: $BINARY_NAME"
 

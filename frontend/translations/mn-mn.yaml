@@ -769,7 +769,7 @@ invite:
     accept-invitation-text: Урилгыг хүлээн авах
 oauth:
   authorize:
-    title: "Summit_logistics-ээр үргэлжлүүлэх"
+    title: "fleetbaseээр үргэлжлүүлэх"
     loading: "Хүсэлтийг шалгаж байна..."
     heading: "{app} таны Summit_logistics бүртгэлд хандах хүсэлтэй байна"
     official: "Summit_logistics бүтээсэн"
@@ -783,13 +783,13 @@ oauth:
     will-be-able-to: "{app} дараах зүйлийг хийж чадна:"
     allow: "Зөвшөөрөх"
     cancel: "Цуцлах"
-    footnote: "Та үүнийг Summit_logistics-тэй биш, {app}-тэй хуваалцаж байна."
+    footnote: "Та үүнийг fleetbaseтэй биш, {app}-тэй хуваалцаж байна."
     privacy: "Нууцлалын бодлого"
     terms: "Нөхцөл"
     reauthenticate: "Үргэлжлүүлэхийн тулд дахин нэвтэрнэ үү..."
     errors:
       generic: "Энэ хүсэлтийг гүйцэтгэж чадсангүй."
-      invalid-client: "Энэ апп Summit_logistics-д бүртгэлгүй эсвэл идэвхгүй болсон байна."
+      invalid-client: "Энэ апп fleetbaseд бүртгэлгүй эсвэл идэвхгүй болсон байна."
       invalid-request: "Аппаас ирсэн холбоос буруу байна. Апп руу буцаад дахин оролдоно уу."
       invalid-scope: "Апп зөвшөөрөгдөөгүй хандалт хүссэн байна."
       no-organization: "Энэ апптай хуваалцахын тулд өөрийн удирддаг байгууллагыг сонгоно уу."

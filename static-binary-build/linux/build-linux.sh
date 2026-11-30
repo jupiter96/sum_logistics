@@ -8,10 +8,10 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "$SCRIPT_DIR/../.." && pwd)"
 
 APP_NAME="Summit_logistics"
-IMAGE_NAME="summit_logistics-linux-static"
-CONTAINER_NAME="summit_logistics-linux-build"
+IMAGE_NAME="fleetbaselinux-static"
+CONTAINER_NAME="fleetbaselinux-build"
 DIST_DIR="$ROOT_DIR/static-binary-build/dist"
-BINARY_NAME="summit_logistics-linux-x86_64"
+BINARY_NAME="fleetbaselinux-x86_64"
 DOCKERFILE="$ROOT_DIR/static-binary-build/linux/static-build.Dockerfile"
 
 require_command() {

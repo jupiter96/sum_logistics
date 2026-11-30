@@ -609,7 +609,7 @@ auth:
       divider: 'Oder fortfahren mit'
       continue-with: 'Mit {provider} fortfahren'
       signing-in: 'Sie werden angemeldet...'
-      finish-signup: 'Schließen Sie die Einrichtung Ihres Summit_logistics-Kontos ab, um fortzufahren.'
+      finish-signup: 'Schließen Sie die Einrichtung Ihres fleetbaseKontos ab, um fortzufahren.'
       connected-accounts: 'Verknüpfte Konten'
       connected-accounts-help: 'Melden Sie sich über einen Anbieter statt mit einem Passwort an. Sie können mehrere verknüpfen.'
       linked-heading: 'Verknüpft'
@@ -637,7 +637,7 @@ auth:
         not-verified: 'Ihr Konto muss verifiziert werden, um fortzufahren.'
         rate-limited: 'Zu viele Versuche. Bitte versuchen Sie es in Kürze erneut.'
         already-linked: 'Dieser Anbieter ist bereits mit Ihrem Konto verknüpft.'
-        identity-already-linked: 'Dieses Konto ist bereits mit einem anderen Summit_logistics-Benutzer verknüpft.'
+        identity-already-linked: 'Dieses Konto ist bereits mit einem anderen fleetbaseBenutzer verknüpft.'
         last-credential: 'Legen Sie zuerst ein Passwort fest oder verknüpfen Sie einen anderen Anbieter, sonst könnten Sie sich nicht mehr anmelden.'
         link-failed: 'Der Anbieter konnte nicht verknüpft werden. Bitte versuchen Sie es erneut.'
     slow-connection-message: Es treten Verbindungsprobleme auf.
@@ -804,7 +804,7 @@ oauth:
   authorize:
     title: "Weiter mit Summit_logistics"
     loading: "Anfrage wird geprüft..."
-    heading: "{app} möchte auf Ihr Summit_logistics-Konto zugreifen"
+    heading: "{app} möchte auf Ihr fleetbaseKonto zugreifen"
     official: "Von Summit_logistics"
     signed-in-as: "Angemeldet als {email}"
     not-you: "Nicht Sie?"
@@ -829,7 +829,7 @@ oauth:
       go-back: "Sie können diese Seite schließen und zur App zurückkehren."
   connected-apps:
     title: "Verbundene Apps"
-    help: "Apps, bei denen Sie sich mit Ihrem Summit_logistics-Konto angemeldet haben, und was jede davon kann. Wenn Sie eine App entfernen, werden Sie abgemeldet und ihr Zugriff endet sofort."
+    help: "Apps, bei denen Sie sich mit Ihrem fleetbaseKonto angemeldet haben, und was jede davon kann. Wenn Sie eine App entfernen, werden Sie abgemeldet und ihr Zugriff endet sofort."
     organization: "Hat Zugriff auf {organization}"
     sign-in-only: "Nur Anmeldung"
     last-used: "zuletzt verwendet {date}"
