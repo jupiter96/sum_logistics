@@ -1,1 +1,1 @@
-export { default } from '@sum_logistics/ember-core/adapters/application';
+export { default } from '@fleetbase/ember-core/adapters/application';

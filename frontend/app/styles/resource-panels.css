@@ -1,0 +1,492 @@
+/*
+ * Resource panels: the right-hand details, edit and new panels in Fleet-Ops and the other
+ * extensions (an order, a driver, a vehicle, …), mostly on phones.
+ *
+ * The panels are built by @fleetbase/ember-ui and the extensions, so they are adjusted here
+ * instead of in their templates. Extension stylesheets load after this one, so every selector
+ * starts from the panel's own class chain to outrank their rules. `!important` is used only
+ * against inline styles: the panel width that ember-ui's set-width modifier writes, and the
+ * timeline's transform. Rules for the order panel alone carry its route class, which the
+ * console puts on <body> and on the main layout: `console-fleet-ops-operations-orders-index-
+ * details-index`, and so on.
+ */
+
+/*
+ * Activity timeline, at every width. It renders only the three cards in view and also slid the
+ * row left by a third for each step, so after "→" the first card was hidden and the third slot
+ * stood empty. Without the slide each step shows the next three.
+ */
+.timeline > .timeline-wrapper > .timeline-items-container {
+    transform: none !important;
+}
+
+@media (width <= 767px) {
+    /*
+     * Full-width sheet. Each panel is given its width inline (530px for an order, 600px by
+     * default), which beats ember-ui's own mobile `w-full` rule. Its flex container shrinks it,
+     * but never below its widest unbreakable content, so on a 390px phone the order panel
+     * stayed 441px wide and ran off the left edge, cutting off the QR code, section titles and
+     * field labels. Now a panel is exactly the screen's width; anything still too wide scrolls
+     * inside it. Dragging to resize means nothing at full width, so the gutter goes too.
+     */
+    .next-content-overlay > .next-content-overlay-panel-container,
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel {
+        width: 100% !important;
+        min-width: 0;
+        max-width: 100%;
+    }
+
+    .next-content-overlay:is(.next-content-overlay-pos-left, .next-content-overlay-pos-right) > .next-content-overlay-panel-container {
+        border-left-width: 0;
+        border-right-width: 0;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .gutter {
+        display: none;
+    }
+
+    /* Scrolling a panel to its end must not scroll the page or the map behind it. */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .tab-content.scrollable,
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .next-content-overlay-panel-body {
+        overscroll-behavior: contain;
+    }
+
+    /* A 28px button is hard to hit with a thumb. */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .next-content-overlay-panel-cancel-button {
+        width: 2.25rem;
+        height: 2.25rem;
+    }
+
+    /* Header and section menus are rendered in place; keep them on the screen. */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .next-dd-menu {
+        max-width: calc(100vw - 1.5rem);
+    }
+
+    /*
+     * Title bar of edit and new panels ("Edit: …", Save, ×): the title gives way to the
+     * buttons and is cut with an ellipsis rather than pushing them off the screen.
+     */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel > .next-content-overlay-panel-header {
+        gap: 0.5rem;
+        padding-left: 1rem;
+        padding-right: 0.75rem;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel > .next-content-overlay-panel-header > .next-view-header-left {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel > .next-content-overlay-panel-header > .next-view-header-left > .next-view-header-left-inner,
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > .next-content-overlay-panel-header
+        > .next-view-header-left
+        > .next-view-header-left-inner
+        > .next-view-header-left-title-wrapper {
+        min-width: 0;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel > .next-content-overlay-panel-header > .next-view-header-right {
+        flex: 0 0 auto;
+    }
+
+    /*
+     * Picture headers of details panels (driver, vehicle, contact, trailer, …): picture, name and
+     * status on the left, actions on the right. The left side could not shrink, so a long name
+     * in large type pushed the actions off the screen; now the name wraps instead.
+     */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body) {
+        padding-left: 1rem;
+        padding-right: 0.75rem;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex {
+        gap: 0.5rem;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child,
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col
+        > h1 {
+        overflow-wrap: anywhere;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col
+        > h1.text-2xl {
+        font-size: 1.25rem;
+        line-height: 1.625rem;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > .next-view-header-right {
+        flex: 0 0 auto;
+        align-self: flex-start;
+    }
+
+    /*
+     * Section headers (Activity, Details, Tracking, …). Title and actions each took half the
+     * row and could not wrap, so a title with badges and two buttons beside it ran out of the
+     * panel. The actions now move to a second line, right aligned, when they do not fit.
+     */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .next-content-panel-container .next-content-panel > .next-content-panel-header {
+        flex-wrap: wrap;
+        column-gap: 0.5rem;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        .next-content-panel-container
+        .next-content-panel
+        > .next-content-panel-header
+        > .next-content-panel-header-left {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        .next-content-panel-container
+        .next-content-panel
+        > .next-content-panel-header
+        > .next-content-panel-header-left
+        > .next-content-panel-title-container {
+        flex-wrap: wrap;
+        row-gap: 0.25rem;
+        min-width: 0;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        .next-content-panel-container
+        .next-content-panel
+        > .next-content-panel-header
+        > .next-content-panel-header-right {
+        flex: 0 1 auto;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 0.25rem;
+        margin-left: auto;
+    }
+
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        .next-content-panel-container
+        .next-content-panel
+        > .next-content-panel-header
+        > .next-content-panel-header-right
+        > * {
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* Long values without spaces (emails, IDs, addresses) wrap inside their field. */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .field-info-container {
+        min-width: 0;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .field-info-container > .field-value {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    /*
+     * Label and value rows (ID, internal ID, tracking number, dates, …). The label was a fixed
+     * 200px, which left values about a third of a phone screen.
+     */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .field-info-container.field-vertical-container {
+        gap: 0.75rem;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .field-info-container.field-vertical-container > .field-name {
+        flex: 0 0 auto;
+        width: auto;
+        max-width: 45%;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .field-info-container.field-vertical-container > .field-value {
+        flex: 1 1 0%;
+        text-align: right;
+    }
+
+    /* iOS zooms the page into any field whose text is smaller than 16px when it is focused. */
+    .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        :is(input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']), textarea, select) {
+        font-size: 16px;
+    }
+
+    /*
+     * Activity timeline. Its 14-column grid gave each arrow a seventh of the width and squeezed
+     * the three cards until "Order Dispatched" read "Order Dispat…". The arrows now take only
+     * their own width and card text wraps onto a second line before it is cut.
+     */
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline {
+        grid-template-columns: 2rem minmax(0, 1fr) 2rem;
+        column-gap: 0.375rem;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline > .timeline-controls,
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline > .timeline-wrapper {
+        grid-column: auto;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline > .timeline-controls > .timeline-controls-button-wrapper {
+        padding: 0;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline :is(.timeline-arrow-left, .timeline-arrow-right) {
+        width: 2rem;
+        height: 2rem;
+        padding: 0;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline .timeline-items-container {
+        gap: 0.375rem;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline .timeline-item > .px-3 {
+        padding-left: 0.375rem;
+        padding-right: 0.375rem;
+    }
+
+    .next-content-overlay > .next-content-overlay-panel-container > .next-content-overlay-panel .timeline .timeline-item .truncate {
+        display: -webkit-box;
+        overflow: hidden;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    /*
+     * Order header: QR code, tracking number, status badges and dates, then the actions. A long
+     * "Dispatched at …" badge crowded the actions, so the header becomes a grid: the actions
+     * share only the tracking number's row, and the badges and dates below use the full width
+     * beside the QR code.
+     *
+     *     [QR] MMS-3417830                  [⋯] [×]
+     *     [  ] (Started) (Dispatched at …)
+     *     [  ] Date Created: …  Type: …
+     */
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body) {
+        padding: 0.75rem 0.75rem 0.5rem 1rem;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-areas:
+            'qr title actions'
+            'qr badges badges'
+            'qr dates dates';
+        gap: 0.25rem 0.75rem;
+        align-items: start;
+    }
+
+    /* The QR code's wrapper and the text column step aside so their children sit in the grid. */
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child,
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col {
+        display: contents;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > :first-child {
+        grid-area: qr;
+        padding-top: 0;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col
+        > .font-semibold {
+        grid-area: title;
+        align-self: center;
+        min-width: 0;
+        font-size: 1rem;
+        line-height: 1.375rem;
+        overflow-wrap: anywhere;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col
+        > .flex-row {
+        grid-area: badges;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        min-width: 0;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col
+        > .flex-row
+        > * {
+        max-width: 100%;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    /* Only a badge wider than the whole row breaks onto a second line. */
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        .status-badge-inner-wrap {
+        white-space: normal;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > :first-child
+        > .flex-col
+        > .mt-1 {
+        grid-area: dates;
+        min-width: 0;
+        margin-top: 0;
+        overflow-wrap: anywhere;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        > .next-content-overlay-panel-container
+        > .next-content-overlay-panel
+        > div:first-child:not(.next-content-overlay-panel-header, .next-content-overlay-panel-body)
+        > .flex
+        > .next-view-header-right {
+        grid-area: actions;
+    }
+
+    /*
+     * Order driver, vehicle, customer and facilitator: two columns, as on a desktop, rather than
+     * four stacked rows. Only the grid that holds these pills changes; the route and proof grids
+     * keep one column. Half a phone is too narrow for "No vehicle assigned" or a full name on
+     * one line, so names may take two.
+     */
+    [class*='fleet-ops-operations-orders-index-details'] .next-content-overlay .details-wrapper .grid.grid-cols-1:has(> .field-info-container .fleetbase-pill) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.75rem;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details']
+        .next-content-overlay
+        .details-wrapper
+        .grid.grid-cols-1:has(> .field-info-container .fleetbase-pill)
+        .fleetbase-pill
+        .truncate:not(.resource-pill-subtitle) {
+        display: -webkit-box;
+        overflow: hidden;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+    }
+
+    [class*='fleet-ops-operations-orders-index-details'] .next-content-overlay .details-wrapper .tracking-intelligence-footer {
+        flex-wrap: wrap;
+    }
+}
+
+/* Narrow phones: stack what no longer fits side by side. */
+@media (width <= 419px) {
+    /* stylelint-disable-next-line selector-class-pattern -- the engine's own BEM class */
+    [class*='fleet-ops-operations-orders-index-details'] .next-content-overlay .details-wrapper .tracking-intelligence__eta-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (width <= 359px) {
+    [class*='fleet-ops-operations-orders-index-details'] .next-content-overlay .details-wrapper .grid.grid-cols-1:has(> .field-info-container .fleetbase-pill) {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

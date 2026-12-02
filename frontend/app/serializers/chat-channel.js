@@ -1,4 +1,4 @@
-import ApplicationSerializer from '@sum_logistics/ember-core/serializers/application';
+import ApplicationSerializer from '@fleetbase/ember-core/serializers/application';
 import { EmbeddedRecordsMixin } from '@ember-data/serializer/rest';
 import { getOwner } from '@ember/application';
 import { isArray } from '@ember/array';

@@ -2,7 +2,7 @@ import Model, { attr } from '@ember-data/model';
 import { computed } from '@ember/object';
 import { isArray } from '@ember/array';
 import { getOwner } from '@ember/application';
-import sum_logisticsApiFetch from '@sum_logistics/ember-core/utils/sum_logistics-api-fetch';
+import sum_logisticsApiFetch from '@fleetbase/ember-core/utils/fleetbase-api-fetch';
 import { isPresent } from '@ember/utils';
 import { format, formatDistanceToNow } from 'date-fns';
 

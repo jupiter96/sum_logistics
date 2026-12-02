@@ -1,4 +1,4 @@
-import FiltersPickerComponent from '@sum_logistics/ember-ui/components/filters-picker';
+import FiltersPickerComponent from '@fleetbase/ember-ui/components/filters-picker';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
 

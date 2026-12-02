@@ -126,7 +126,7 @@ export default class OauthService extends Service {
     /**
      * The API origin.
      *
-     * Mirrors the fallback in @sum_logistics/ember-core's fetch service, which patches a
+     * Mirrors the fallback in @fleetbase/ember-core's fetch service, which patches a
      * blank config.API.host at module load. Repeating it here rather than relying on
      * that side effect keeps this service independent of module load order.
      *

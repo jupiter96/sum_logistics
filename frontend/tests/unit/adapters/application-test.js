@@ -4,7 +4,7 @@ import { setupTest } from '@summit_logistics/console/tests/helpers';
 module('Unit | Adapter | application', function (hooks) {
     setupTest(hooks);
 
-    // The application adapter is re-exported from @sum_logistics/ember-core; this
+    // The application adapter is re-exported from @fleetbase/ember-core; this
     // asserts it resolves and is wired into the container.
     test('it resolves from the container', function (assert) {
         const adapter = this.owner.lookup('adapter:application');

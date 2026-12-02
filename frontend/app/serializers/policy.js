@@ -1,4 +1,4 @@
-import ApplicationSerializer from '@sum_logistics/ember-core/serializers/application';
+import ApplicationSerializer from '@fleetbase/ember-core/serializers/application';
 import { EmbeddedRecordsMixin } from '@ember-data/serializer/rest';
 
 export default class PolicySerializer extends ApplicationSerializer.extend(EmbeddedRecordsMixin) {

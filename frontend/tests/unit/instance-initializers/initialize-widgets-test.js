@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { initialize } from '@summit_logistics/console/instance-initializers/initialize-widgets';
-import { Widget } from '@sum_logistics/ember-core/contracts';
+import { Widget } from '@fleetbase/ember-core/contracts';
 
 function widgetServiceStub() {
     return {

@@ -2,7 +2,7 @@ import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
-import pathToRoute from '@sum_logistics/ember-core/utils/path-to-route';
+import pathToRoute from '@fleetbase/ember-core/utils/path-to-route';
 
 /**
  * Error codes the API can put in the callback fragment, or return from the exchange,

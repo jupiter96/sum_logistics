@@ -1,6 +1,6 @@
 import Controller from '@ember/controller';
 import { inject as service } from '@ember/service';
-import isMenuItemActive from '@sum_logistics/ember-ui/utils/is-menu-item-active';
+import isMenuItemActive from '@fleetbase/ember-ui/utils/is-menu-item-active';
 
 export default class ConsoleAdminController extends Controller {
     @service('universe/menu-service') menuService;

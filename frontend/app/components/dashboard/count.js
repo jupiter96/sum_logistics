@@ -1,10 +1,10 @@
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import formatCurrency from '@sum_logistics/ember-ui/utils/format-currency';
-import formatMeters from '@sum_logistics/ember-ui/utils/format-meters';
-import formatBytes from '@sum_logistics/ember-ui/utils/format-bytes';
-import formatDuration from '@sum_logistics/ember-ui/utils/format-duration';
-import formatDate from '@sum_logistics/ember-ui/utils/format-date';
+import formatCurrency from '@fleetbase/ember-ui/utils/format-currency';
+import formatMeters from '@fleetbase/ember-ui/utils/format-meters';
+import formatBytes from '@fleetbase/ember-ui/utils/format-bytes';
+import formatDuration from '@fleetbase/ember-ui/utils/format-duration';
+import formatDate from '@fleetbase/ember-ui/utils/format-date';
 
 export default class DashboardCountComponent extends Component {
     /**
@@ -40,7 +40,7 @@ export default class DashboardCountComponent extends Component {
      * `value` property: reading and then writing the same tracked property while the
      * component is being constructed during a render trips Ember's "already been used
      * previously in the same computation" assertion. Mirrors
-     * @sum_logistics/ember-ui's widget/count component.
+     * @fleetbase/ember-ui's widget/count component.
      *
      * @param {Object} [options={}]
      * @param {String|Number} [defaultValue=null]

@@ -24,7 +24,7 @@ module.exports = function addonContent(root = process.cwd()) {
     const roots = new Set();
 
     for (const name of packages) {
-        if (!name.startsWith('@sum_logistics/') && !name.endsWith('-engine')) {
+        if (!name.startsWith('@fleetbase/') && !name.endsWith('-engine')) {
             continue;
         }
         const addon = path.join(modules, name, 'addon');

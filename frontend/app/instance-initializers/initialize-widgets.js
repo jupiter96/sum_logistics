@@ -1,4 +1,4 @@
-import { Widget } from '@sum_logistics/ember-core/contracts';
+import { Widget } from '@fleetbase/ember-core/contracts';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { debug } from '@ember/debug';
 

@@ -1,5 +1,5 @@
 import config from '@summit_logistics/console/config/environment';
-import toBoolean from '@sum_logistics/ember-core/utils/to-boolean';
+import toBoolean from '@fleetbase/ember-core/utils/to-boolean';
 import { set } from '@ember/object';
 import { debug } from '@ember/debug';
 

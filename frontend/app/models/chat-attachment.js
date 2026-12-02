@@ -2,8 +2,8 @@ import Model, { attr, belongsTo } from '@ember-data/model';
 import { getOwner } from '@ember/application';
 import { computed } from '@ember/object';
 import { format as formatDate, formatDistanceToNow, isValid as isValidDate } from 'date-fns';
-import isVideoFile from '@sum_logistics/ember-core/utils/is-video-file';
-import isImageFile from '@sum_logistics/ember-core/utils/is-image-file';
+import isVideoFile from '@fleetbase/ember-core/utils/is-video-file';
+import isImageFile from '@fleetbase/ember-core/utils/is-image-file';
 import config from '@summit_logistics/console/config/environment';
 
 export default class ChatAttachment extends Model {
