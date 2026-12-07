@@ -1,0 +1,6 @@
+{{#if this.points}}
+    <svg class="sl-spark" viewBox={{this.viewBox}} preserveAspectRatio="none" aria-hidden="true" focusable="false" data-test-sparkline ...attributes>
+        <path class="sl-spark-area" d={{this.area}} />
+        <path class="sl-spark-line" d={{this.line}} vector-effect="non-scaling-stroke" />
+    </svg>
+{{/if}}

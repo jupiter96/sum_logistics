@@ -1,5 +1,6 @@
 import translations from 'ember-intl/translations';
 import { all } from 'rsvp';
+import { rememberReaderTimeZone } from '@summit_logistics/console/utils/reader-time-zone';
 
 const isBrowser = typeof window !== 'undefined';
 const isValidLang = (lang) => typeof lang === 'string' && /^[a-z]{2,3}$/i.test(lang);
@@ -68,6 +69,10 @@ export function initialize(application) {
 
     const locales = translations.map(([locale]) => String(locale));
     const langs = [...new Set(locales.map(langOf).filter(isValidLang))];
+
+    // The polyfills carry no time zone data and report every zone as UTC, so read the reader's
+    // zone from the browser's own Intl while it is still in place.
+    rememberReaderTimeZone();
 
     application.deferReadiness();
 

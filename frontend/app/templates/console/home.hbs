@@ -4,6 +4,7 @@
     <RegistryYield @registry="console:home:before-dashboard" as |RegistryComponent|>
         <RegistryComponent @controller={{this}} @position="before-dashboard" />
     </RegistryYield>
+    <Dashboard::Statistics />
     <Dashboard
         @slot="console.home"
         @extension="core"

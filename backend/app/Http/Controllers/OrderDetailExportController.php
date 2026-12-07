@@ -6,6 +6,7 @@ use App\Exports\OrderDetail\OrderDetailLoader;
 use App\Exports\OrderDetail\OrderDetailPdf;
 use App\Exports\OrderDetail\OrderDetailReport;
 use App\Exports\OrderDetail\OrderDetailWorkbook;
+use App\Http\Controllers\Concerns\ResolvesReaderTimezone;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Excel as ExcelFormat;
 use Maatwebsite\Excel\Facades\Excel;
@@ -26,6 +27,8 @@ use Symfony\Component\HttpFoundation\Response;
  */
 class OrderDetailExportController extends Controller
 {
+    use ResolvesReaderTimezone;
+
     public const FORMATS = ['pdf', 'xlsx'];
 
     public function export(Request $request, OrderDetailLoader $loader, string $id, string $format): Response
@@ -61,18 +64,5 @@ class OrderDetailExportController extends Controller
     public function getResourceSingularName(): string
     {
         return 'order';
-    }
-
-    protected function timezone(Request $request): string
-    {
-        $candidates = [$request->query('timezone'), data_get($request->user(), 'timezone'), config('app.timezone')];
-
-        foreach ($candidates as $timezone) {
-            if (is_string($timezone) && in_array($timezone, \DateTimeZone::listIdentifiers(), true)) {
-                return $timezone;
-            }
-        }
-
-        return 'UTC';
     }
 }

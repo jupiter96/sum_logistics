@@ -1,5 +1,6 @@
 import { module, test } from 'qunit';
 import { initialize, pinDefaultLocale, preferredLanguage } from '@summit_logistics/console/initializers/load-intl-polyfills';
+import readerTimeZone, { forgetReaderTimeZone, rememberReaderTimeZone } from '@summit_logistics/console/utils/reader-time-zone';
 
 module('Unit | Initializer | load-intl-polyfills', function () {
     test('it defers readiness while the polyfills load and advances afterwards', async function (assert) {
@@ -69,5 +70,40 @@ module('Unit | Initializer | load-intl-polyfills | default locale', function () 
 
     test('with no browser languages it falls back to English', function (assert) {
         assert.strictEqual(preferredLanguage(['ar', 'en', 'mn']), 'en');
+    });
+});
+
+module('Unit | Initializer | load-intl-polyfills | time zone', function () {
+    test('the reader zone is read from the browser before the polyfills replace Intl', async function (assert) {
+        let advanced;
+        const didAdvance = new Promise((resolve) => (advanced = resolve));
+        const saved = forgetReaderTimeZone();
+        const original = Intl.DateTimeFormat;
+        // Stand in for the browser's own Intl, which the polyfills have long since replaced here.
+        Object.defineProperty(Intl, 'DateTimeFormat', { configurable: true, writable: true, value: () => ({ resolvedOptions: () => ({ timeZone: 'Pacific/Auckland' }) }) });
+
+        try {
+            initialize({ deferReadiness() {}, advanceReadiness: () => advanced() });
+        } finally {
+            Object.defineProperty(Intl, 'DateTimeFormat', { configurable: true, writable: true, value: original });
+        }
+
+        assert.strictEqual(readerTimeZone(), 'Pacific/Auckland', 'recorded synchronously, before any polyfill loads');
+        await didAdvance;
+        assert.strictEqual(readerTimeZone(), 'Pacific/Auckland', 'and kept once they have');
+
+        forgetReaderTimeZone();
+        rememberReaderTimeZone({ DateTimeFormat: () => ({ resolvedOptions: () => ({ timeZone: saved }) }) });
+    });
+
+    test('after boot the reader zone is the machine zone, not the polyfill UTC', function (assert) {
+        assert.strictEqual(typeof Intl.DateTimeFormat.getDefaultTimeZone, 'function', 'Intl is the polyfill');
+
+        const offsetsFromUtc = [new Date(2026, 0, 1).getTimezoneOffset(), new Date(2026, 6, 1).getTimezoneOffset()];
+        if (offsetsFromUtc.some((offset) => offset !== 0)) {
+            assert.notStrictEqual(readerTimeZone(), 'UTC', 'this machine is not on UTC');
+        } else {
+            assert.ok(readerTimeZone(), 'this machine is on UTC');
+        }
     });
 });

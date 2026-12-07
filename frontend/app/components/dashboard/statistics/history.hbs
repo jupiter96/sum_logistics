@@ -1,0 +1,101 @@
+<div class="sl-history" data-test-history ...attributes>
+    <div class="sl-card-head">
+        <div class="sl-card-heading">
+            <h3 class="sl-card-title">{{@title}}</h3>
+        </div>
+        {{#if @isLoading}}
+            <Spinner />
+        {{/if}}
+    </div>
+
+    <div class="sl-tabs" role="group" aria-label="Filter by status">
+        {{#each @filters as |filter|}}
+            <button
+                type="button"
+                class="sl-tab {{if filter.active 'is-active'}}"
+                aria-pressed={{if filter.active "true" "false"}}
+                data-test-history-filter={{or filter.key "all"}}
+                {{on "click" (fn @onFilter filter.key)}}
+            >
+                {{#if filter.tone}}
+                    <span class="sl-dot sl-tone-{{filter.tone}}"></span>
+                {{/if}}
+                <span>{{filter.label}}</span>
+                <span class="sl-tab-count">{{filter.count}}</span>
+            </button>
+        {{/each}}
+    </div>
+
+    {{#if @error}}
+        <div class="sl-history-message is-error" role="alert" data-test-history-error>
+            <span>{{@error}}</span>
+            <button type="button" {{on "click" @onRetry}}>Try again</button>
+        </div>
+    {{else if this.rows.length}}
+        <div class="sl-rows sl-rows-{{this.section}} {{if @isLoading 'is-refreshing'}}">
+            <div class="sl-row-head">
+                {{#each @history.columns as |column|}}
+                    <span class="sl-cell align-{{or column.align 'left'}}">{{column.label}}</span>
+                {{/each}}
+                <span class="sl-cell sl-cell-action"></span>
+            </div>
+            <ul class="sl-row-list">
+                {{#each this.rows as |row|}}
+                    <li>
+                        <button type="button" class="sl-row" data-test-history-row={{row.record.id}} {{on "click" (fn @onOpen row.record)}}>
+                            {{#each row.cells as |cell|}}
+                                <span class="sl-cell sl-cell-{{cell.type}} align-{{cell.align}}" data-label={{cell.label}}>
+                                    {{#if (eq cell.type "status")}}
+                                        <span class="sl-status"><span class="sl-dot sl-tone-{{cell.tone}}"></span>{{cell.primary}}</span>
+                                    {{else}}
+                                        {{#if cell.initials}}
+                                            <span class="sl-avatar" aria-hidden="true">{{cell.initials}}</span>
+                                        {{/if}}
+                                        <span class="sl-cell-lines">
+                                            <span class="sl-primary">{{cell.primary}}</span>
+                                            {{#if cell.secondary}}
+                                                <span class="sl-secondary">{{cell.secondary}}</span>
+                                            {{/if}}
+                                        </span>
+                                    {{/if}}
+                                </span>
+                            {{/each}}
+                            <span class="sl-cell sl-cell-action" aria-hidden="true"><FaIcon @icon="chevron-right" /></span>
+                        </button>
+                    </li>
+                {{/each}}
+            </ul>
+        </div>
+
+        <div class="sl-pagination">
+            <span class="sl-pagination-text" data-test-history-showing>{{this.showing}}</span>
+            {{#if this.hasPages}}
+                <nav class="sl-pages" aria-label="Pages">
+                    <button type="button" class="sl-page" aria-label="Previous page" disabled={{not this.previousPage}} data-test-history-previous {{on "click" (fn @onPage this.previousPage)}}>
+                        <FaIcon @icon="chevron-left" />
+                    </button>
+                    {{#each this.pages as |page|}}
+                        {{#if page.gap}}
+                            <span class="sl-page-gap" aria-hidden="true">…</span>
+                        {{else}}
+                            <button
+                                type="button"
+                                class="sl-page {{if page.current 'is-current'}}"
+                                aria-current={{if page.current "page"}}
+                                data-test-history-page={{page.number}}
+                                {{on "click" (fn @onPage page.number)}}
+                            >{{page.number}}</button>
+                        {{/if}}
+                    {{/each}}
+                    <button type="button" class="sl-page" aria-label="Next page" disabled={{not this.nextPage}} data-test-history-next {{on "click" (fn @onPage this.nextPage)}}>
+                        <FaIcon @icon="chevron-right" />
+                    </button>
+                </nav>
+            {{/if}}
+        </div>
+    {{else if @isLoading}}
+        <div class="sl-history-message" aria-busy="true"><Spinner /></div>
+    {{else}}
+        <div class="sl-history-message" data-test-history-empty>Nothing to show for this period.</div>
+    {{/if}}
+</div>

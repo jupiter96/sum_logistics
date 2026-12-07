@@ -1,0 +1,47 @@
+<div class="sl-breakdown" data-test-breakdown={{this.kind}} ...attributes>
+    <h3 class="sl-card-title">{{@title}}</h3>
+    {{#if (eq this.kind "bars")}}
+        <ul class="sl-bars">
+            {{#each this.items as |item|}}
+                <li class="sl-bars-row" data-test-breakdown-item={{item.key}}>
+                    <span class="sl-bars-label">{{item.label}}</span>
+                    <span class="sl-bars-track"><span class="sl-bars-fill sl-tone-{{item.tone}}" style={{item.barStyle}}></span></span>
+                    <span class="sl-bars-value">{{item.countLabel}}</span>
+                </li>
+            {{/each}}
+        </ul>
+    {{else}}
+        <div class="sl-segments {{unless this.segments.length 'is-empty'}}" role="img" aria-label={{this.summaryLabel}} data-test-breakdown-segments>
+            {{#each this.segments as |segment|}}
+                <span class="sl-segment sl-tone-{{segment.tone}}" style={{segment.style}} title={{segment.title}}></span>
+            {{/each}}
+        </div>
+        <ul class="sl-legend-list">
+            {{#each this.items as |item|}}
+                <li data-test-breakdown-item={{item.key}}>
+                    {{#if @onSelect}}
+                        <button
+                            type="button"
+                            class="sl-legend-row is-button {{if item.selected 'is-selected'}}"
+                            aria-pressed={{if item.selected "true" "false"}}
+                            title="Show {{item.label}} in the history"
+                            {{on "click" (fn @onSelect item.key)}}
+                        >
+                            <span class="sl-dot sl-tone-{{item.tone}}"></span>
+                            <span class="sl-legend-label">{{item.label}}</span>
+                            <span class="sl-legend-count">{{item.countLabel}}</span>
+                            <span class="sl-legend-share">{{item.share}}</span>
+                        </button>
+                    {{else}}
+                        <span class="sl-legend-row">
+                            <span class="sl-dot sl-tone-{{item.tone}}"></span>
+                            <span class="sl-legend-label">{{item.label}}</span>
+                            <span class="sl-legend-count">{{item.countLabel}}</span>
+                            <span class="sl-legend-share">{{item.share}}</span>
+                        </span>
+                    {{/if}}
+                </li>
+            {{/each}}
+        </ul>
+    {{/if}}
+</div>

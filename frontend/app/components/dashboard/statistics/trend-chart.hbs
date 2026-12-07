@@ -1,0 +1,129 @@
+<div class="sl-chart" data-test-trend-chart ...attributes>
+    <div class="sl-card-head">
+        <div class="sl-card-heading">
+            <h3 class="sl-card-title">{{@title}}</h3>
+            {{#if @subtitle}}
+                <p class="sl-card-subtitle" data-test-trend-chart-subtitle>{{@subtitle}}</p>
+            {{/if}}
+        </div>
+        <div class="sl-chart-tools">
+            {{#if this.showLegend}}
+                <ul class="sl-legend" data-test-trend-chart-legend>
+                    {{#each this.series as |series|}}
+                        <li class="sl-c-{{series.color}}">
+                            <span class="sl-key sl-key-{{series.kind}}"></span>
+                            <span>{{series.label}}</span>
+                            <strong>{{series.totalLabel}}</strong>
+                        </li>
+                    {{/each}}
+                </ul>
+            {{/if}}
+            <button type="button" class="sl-toggle" aria-pressed={{if this.showTable "true" "false"}} data-test-trend-chart-toggle {{on "click" this.toggleTable}}>
+                <FaIcon @icon={{if this.showTable "chart-line" "table"}} />
+                {{if this.showTable "Chart" "Table"}}
+            </button>
+        </div>
+    </div>
+
+    {{#if this.showTable}}
+        <div class="sl-chart-table-wrap">
+            <table class="sl-chart-table" data-test-trend-chart-table>
+                <thead>
+                    <tr>
+                        <th scope="col">{{if @weekly "Week" "Day"}}</th>
+                        {{#each this.series as |series|}}
+                            <th scope="col" class="is-number">{{series.label}}</th>
+                        {{/each}}
+                    </tr>
+                </thead>
+                <tbody>
+                    {{#each this.tableRows as |row|}}
+                        <tr>
+                            <th scope="row">{{row.label}}</th>
+                            {{#each row.values as |value|}}
+                                <td class="is-number">{{value}}</td>
+                            {{/each}}
+                        </tr>
+                    {{/each}}
+                </tbody>
+            </table>
+        </div>
+    {{else}}
+        <div class="sl-chart-body">
+            <div class="sl-chart-y" aria-hidden="true">
+                {{#each this.yTicks as |tick|}}
+                    <span style={{tick.style}}>{{tick.label}}</span>
+                {{/each}}
+            </div>
+            <div
+                class="sl-chart-plot"
+                tabindex="0"
+                role="group"
+                aria-label={{this.plotLabel}}
+                data-test-trend-chart-plot
+                {{on "pointermove" this.track}}
+                {{on "pointerleave" this.leave}}
+                {{on "focus" this.focus}}
+                {{on "blur" this.leave}}
+                {{on "keydown" this.key}}
+            >
+                {{#each this.yTicks as |tick|}}
+                    <span class="sl-chart-grid {{if tick.isBase 'is-base'}}" style={{tick.style}}></span>
+                {{/each}}
+
+                {{#if this.columns}}
+                    <div class="sl-chart-columns">
+                        {{#each this.columns as |column|}}
+                            <span class="sl-chart-band">
+                                <span class="sl-chart-column sl-c-{{column.color}} {{if column.hovered 'is-hovered'}}" style={{column.style}} data-test-trend-chart-column></span>
+                            </span>
+                        {{/each}}
+                    </div>
+                {{/if}}
+
+                {{!-- One SVG for the fills, and one per line so that each line's glow, a CSS
+                      filter on the <svg>, is drawn in screen pixels rather than in the stretched box. --}}
+                {{#if this.lines}}
+                    <svg class="sl-chart-svg" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                        {{#each this.lines as |line|}}
+                            {{#if line.area}}
+                                <path class="sl-chart-area sl-c-{{line.color}}" d={{line.area}} />
+                            {{/if}}
+                        {{/each}}
+                    </svg>
+                    {{#each this.lines as |line|}}
+                        <svg class="sl-chart-svg is-glowing sl-c-{{line.color}}" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+                            <path class="sl-chart-line" d={{line.path}} vector-effect="non-scaling-stroke" data-test-trend-chart-line />
+                        </svg>
+                    {{/each}}
+                {{/if}}
+
+                {{#if this.isEmpty}}
+                    <span class="sl-chart-empty">Nothing in this period</span>
+                {{/if}}
+
+                {{#if this.hover}}
+                    <span class="sl-chart-crosshair" style={{this.hover.lineStyle}}></span>
+                    {{#each this.hover.markers as |marker|}}
+                        <span class="sl-chart-marker sl-c-{{marker.color}}" style={{marker.style}}></span>
+                    {{/each}}
+                    <div class="sl-chart-tooltip {{if this.hover.alignRight 'is-right'}}" style={{this.hover.style}} role="status" data-test-trend-chart-tooltip>
+                        <div class="sl-chart-tooltip-title">{{this.hover.title}}</div>
+                        {{#each this.hover.rows as |row|}}
+                            <div class="sl-chart-tooltip-row sl-c-{{row.color}}">
+                                <span class="sl-key sl-key-{{row.kind}}"></span>
+                                <strong>{{row.value}}</strong>
+                                <span class="sl-chart-tooltip-label">{{row.label}}</span>
+                            </div>
+                        {{/each}}
+                    </div>
+                {{/if}}
+            </div>
+            <div class="sl-chart-x" aria-hidden="true">
+                {{#each this.xTicks as |tick|}}
+                    <span class="{{if tick.edge (concat 'is-' tick.edge)}} {{if tick.minor 'is-minor'}}" style={{tick.style}}>{{tick.label}}</span>
+                {{/each}}
+            </div>
+        </div>
+    {{/if}}
+</div>
