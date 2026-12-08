@@ -1,30 +1,34 @@
 'use strict';
 
 /**
- * Navy theme colour map.
+ * Theme colour map.
  *
  * The console's accent colour comes from Tailwind's `blue` and `sky` scales. Those
  * classes are compiled inside ember-ui and every engine with ember-ui's own Tailwind
  * config, so the console's tailwind.config.js cannot recolour them. Instead, every
- * blue/sky shade in the built CSS is rewritten to the matching navy shade
- * (blue-500 -> navy-500, sky-600 -> navy-600, ...).
+ * blue/sky shade in the built CSS is rewritten to the matching theme shade
+ * (blue-500 -> NAVY[500], sky-600 -> NAVY[600], ...).
+ *
+ * The scale is the dashboard's electric blue (app/styles/theme.css): 400 is its dark-mode
+ * accent and 500/600 its highlight gradient, so buttons, links, badges and the active menu
+ * item in every extension match the dashboard. (It replaced a darker navy; the name stayed.)
  *
  * To adjust the theme, edit NAVY. Keep 500/600 dark enough for white text and
  * 100-400 light enough for text on dark-mode backgrounds (tests/node/navy-theme-test.cjs).
  */
 
 const NAVY = {
-    50: '#f2f5fb',
-    100: '#e2e9f5',
-    200: '#c4d3eb',
-    300: '#9db4db',
-    400: '#7392c7',
-    500: '#2a4a8a',
-    600: '#1f3d78',
-    700: '#193264',
-    800: '#142851',
-    900: '#0f1f3f',
-    950: '#0a152c',
+    50: '#f0f4ff',
+    100: '#e1e9ff',
+    200: '#c5d6ff',
+    300: '#9db9ff',
+    400: '#5b8cff',
+    500: '#2a5cf2',
+    600: '#2049d9',
+    700: '#1b3cb4',
+    800: '#19348f',
+    900: '#172c6b',
+    950: '#0e1a40',
 };
 
 const SOURCE_PALETTES = {

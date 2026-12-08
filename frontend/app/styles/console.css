@@ -184,8 +184,8 @@ body[data-theme='dark'] .console-dashboard-title h1 {
  *          buttons. Apple and GitHub marks turn white with the text; the Google "G"
  *          keeps a white disc, since Google requires it on white.
  *
- * The blue-* values below are the theme's accent: lib/navy-theme turns them into the navy
- * of the same step when building. Provider logos keep their own colours, which are not
+ * The blue-* values below are the theme's accent: lib/navy-theme turns them into the theme
+ * blue of the same step when building. Provider logos keep their own colours, which are not
  * among the ones it replaces.
  *
  * Only these providers are listed, so one added later keeps the default button.

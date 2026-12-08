@@ -1,0 +1,436 @@
+/*
+ * Console theme: the dashboard's look (dashboard-statistics.css) on every page.
+ *
+ * White cards with soft depth on a pale blue wash, and one electric-blue "neon" accent: the
+ * row under the pointer, the active tab, page and menu item, and primary buttons glow in it.
+ * The pages themselves come from @fleetbase/ember-ui and the extensions, so their shared
+ * building blocks are restyled here: page header, status tabs, tables, pagination, badges,
+ * buttons, inputs, the sidebar and dropdown menus.
+ *
+ * The accent shades are not Tailwind blue/sky hexes on purpose: lib/navy-theme rewrites those
+ * in every built stylesheet (to the same electric-blue scale, so `bg-blue-500` and friends in
+ * the extensions match this file).
+ *
+ * Selectors start at `body[data-theme]`, which ember-ui's theme service always sets, so they
+ * outrank ember-ui's own light and dark rules without `!important`.
+ */
+
+/* Tokens, shared with the dashboard */
+
+body {
+    --sl-surface: #fff;
+    --sl-wash: #f3f6fe;
+    --sl-wash-end: rgb(243 246 254 / 0%);
+    --sl-border: rgb(15 23 42 / 8%);
+    --sl-ink: #111827;
+    --sl-ink-2: #556074;
+    --sl-ink-3: #646e81;
+    --sl-grid: #eef1f6;
+    --sl-axis: #d0d5dd;
+    --sl-accent: #2f6bff;
+    --sl-accent-soft: rgb(47 107 255 / 10%);
+    --sl-glow: rgb(47 107 255 / 45%);
+
+    /* Behind white text, in both modes (4.9:1; the dark-mode accent is too light for it). */
+    --sl-fill: #2d63f8;
+    --sl-highlight: linear-gradient(90deg, #2f6bff, #2a5cf2);
+    --sl-highlight-glow: 0 14px 30px -12px rgb(47 107 255 / 80%), 0 0 24px -6px rgb(47 107 255 / 70%);
+    --sl-button: linear-gradient(135deg, #2d66f7, #2a5cf2 50%, #2049d9);
+    --sl-series-1: #2f6bff;
+    --sl-series-2: #f47230;
+    --sl-good: #0aac23;
+    --sl-warning: #fbb315;
+    --sl-serious: #f18a59;
+    --sl-critical: #dc3c3d;
+    --sl-neutral: #a3acb9;
+    --sl-muted: #64748b;
+    --sl-good-text: #006c10;
+    --sl-bad-text: #b42318;
+    --sl-tooltip-bg: #0f1b3d;
+    --sl-tooltip-ink: #f5f8ff;
+    --sl-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 12px 32px -16px rgb(31 64 160 / 22%);
+}
+
+body[data-theme='dark'] {
+    --sl-surface: #0e1a33;
+    --sl-wash: rgb(14 26 51 / 55%);
+    --sl-wash-end: rgb(14 26 51 / 0%);
+    --sl-border: rgb(91 140 255 / 16%);
+    --sl-ink: #eef2ff;
+    --sl-ink-2: #9aa7c2;
+    --sl-ink-3: #8291ad;
+    --sl-grid: rgb(148 163 184 / 12%);
+    --sl-axis: rgb(148 163 184 / 30%);
+    --sl-accent: #5b8cff;
+    --sl-accent-soft: rgb(91 140 255 / 14%);
+    --sl-glow: rgb(91 140 255 / 55%);
+    --sl-series-1: #5b8cff;
+    --sl-series-2: #e76624;
+    --sl-good-text: #53c556;
+    --sl-bad-text: #ff8b8b;
+    --sl-tooltip-bg: #16264d;
+    --sl-tooltip-ink: #eef2ff;
+    --sl-shadow: 0 0 0 1px rgb(91 140 255 / 6%), 0 18px 40px -20px rgb(47 107 255 / 55%);
+}
+
+/* Page canvas: the dashboard's wash behind every page */
+
+body[data-theme] section.next-view-section {
+    background: linear-gradient(180deg, var(--sl-wash) 0, var(--sl-wash-end) 26rem);
+}
+
+/* Page header: title on the left, search and buttons on the right */
+
+body[data-theme] .next-view-section-subheader {
+    border-bottom-color: var(--sl-grid);
+    background: transparent;
+}
+
+/* The status tabs below draw their own line. */
+body[data-theme] .next-view-section-subheader:has(+ .sl-page-tabs-row) {
+    border-bottom-color: transparent;
+}
+
+body[data-theme] .next-view-section-subheader .next-view-section-subheader-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--sl-ink);
+}
+
+body[data-theme] .next-view-section-subheader .next-view-section-subheader-actions input.form-input {
+    border-color: var(--sl-border);
+    border-radius: 10px;
+    background-color: var(--sl-surface);
+    color: var(--sl-ink);
+}
+
+/* Map / Table / Board switch above Fleet-Ops lists: the dashboard's period buttons */
+
+body[data-theme] .next-map-container-topbar:is(.next-topbar-table, .next-topbar-kanban) {
+    align-items: center;
+    height: auto;
+    padding: 0.75rem 1.5rem 0 2.25rem;
+    border-bottom-color: transparent;
+    background: transparent;
+}
+
+body[data-theme] .next-view-section-container .next-map-container-view-switch {
+    height: auto;
+    padding: 3px;
+    border: 1px solid var(--sl-border);
+    border-radius: 10px;
+    background: var(--sl-surface);
+}
+
+body[data-theme] .next-view-section-container .next-map-container-view-switch > svg {
+    margin-left: 0.4rem;
+    color: var(--sl-ink-3);
+}
+
+body[data-theme] .next-view-section-container .next-map-container-view-switch > button {
+    margin: 0;
+    padding: 0.25rem 1.25rem;
+    border-radius: 7px;
+    background: transparent;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--sl-ink-2);
+}
+
+body[data-theme] .next-view-section-container .next-map-container-view-switch > button:hover {
+    background: var(--sl-accent-soft);
+    color: var(--sl-ink);
+}
+
+body[data-theme] .next-view-section-container .next-map-container-view-switch > button.active {
+    background: var(--sl-fill);
+    color: #fff;
+    box-shadow: 0 4px 14px -4px var(--sl-glow);
+}
+
+/* Status tabs strip (components/order-status-tabs), between the header and the table */
+
+.sl-page-tabs-row {
+    flex: none;
+    padding: 0.5rem 1.5rem 0 2.25rem;
+}
+
+.sl-page-tabs-row > .sl-page-tabs {
+    margin-bottom: 0;
+}
+
+/* Pagination: a floating card with round page buttons */
+
+body[data-theme] .next-table-wrapper .floating-pagination {
+    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+    border-color: var(--sl-border);
+    border-radius: 14px;
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow);
+}
+
+body[data-theme] .fleetbase-pagination .fleetbase-pagination-meta-info-content {
+    font-size: 0.75rem;
+    color: var(--sl-ink-2);
+}
+
+body[data-theme] .fleetbase-pagination .fleetbase-pagination-meta-info-content > span {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-ink);
+}
+
+body[data-theme] .fleetbase-pagination .fleetbase-pagination-meta-info-paging-inner {
+    gap: 0.25rem;
+    box-shadow: none;
+}
+
+body[data-theme] .fleetbase-pagination :is(.page-item, .page-item-arrow) {
+    justify-content: center;
+    min-width: 2rem;
+    height: 2rem;
+    margin: 0;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    border-radius: 9px;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-ink-2);
+    box-shadow: none;
+}
+
+body[data-theme] .fleetbase-pagination :is(.page-item, .page-item-arrow):hover:not(:disabled, .active) {
+    background: var(--sl-accent-soft);
+    color: var(--sl-ink);
+}
+
+body[data-theme] .fleetbase-pagination :is(.page-item, .page-item-arrow):disabled:not(.active) {
+    opacity: 0.45;
+}
+
+body[data-theme] .fleetbase-pagination .page-item.active {
+    background: var(--sl-fill);
+    color: #fff;
+    box-shadow: 0 4px 14px -4px var(--sl-glow);
+}
+
+body[data-theme] .fleetbase-pagination .direction-button {
+    border-color: var(--sl-border);
+    border-radius: 9px;
+    background: var(--sl-surface);
+    color: var(--sl-ink);
+    box-shadow: none;
+}
+
+/* Status badges: pills */
+
+body[data-theme] .status-badge > span.status-badge-inner-wrap:not(.badge-rounded-full) {
+    border-radius: 999px;
+}
+
+/* Tables */
+
+body[data-theme] .next-table-wrapper table thead tr th {
+    padding-top: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom-color: var(--sl-grid);
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--sl-ink-2);
+}
+
+/* Still below the header (frozen header cells are 20). */
+body[data-theme] .next-table-wrapper table thead tr th:not(.is-sticky) {
+    z-index: 17;
+}
+
+body[data-theme] .next-table-wrapper table thead tr th:hover {
+    color: var(--sl-ink);
+}
+
+body[data-theme] .next-table-wrapper table tbody tr td {
+    border-bottom-color: var(--sl-grid);
+    letter-spacing: normal;
+    color: var(--sl-ink);
+}
+
+body[data-theme] .next-table-wrapper table tbody tr td a,
+body[data-theme] .next-table-wrapper table tbody tr td span a {
+    color: var(--sl-ink);
+}
+
+/* A page's own list is a card, like the dashboard's history. */
+body[data-theme] .next-view-section-body > .next-table-wrapper {
+    width: auto;
+    margin: 0.75rem 1.5rem 1rem;
+    border: 1px solid var(--sl-border);
+    border-radius: 18px;
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow);
+    scrollbar-gutter: auto;
+}
+
+/* Room on both sides for the lit row's rounded ends. */
+body[data-theme] .next-view-section-body > .next-table-wrapper > table {
+    min-width: calc(100% - 1.25rem);
+    margin: 0 0.625rem;
+}
+
+body[data-theme] .next-view-section-body > .next-table-wrapper table thead tr th,
+body[data-theme] .next-view-section-body > .next-table-wrapper table thead tr th.is-sticky,
+body[data-theme] .next-view-section-body > .next-table-wrapper table tbody tr td,
+body[data-theme] .next-view-section-body > .next-table-wrapper table tbody tr td.is-sticky {
+    background-color: var(--sl-surface);
+}
+
+body[data-theme] .next-view-section-body > .next-table-wrapper table tbody tr,
+body[data-theme] .next-view-section-body > .next-table-wrapper table tbody tr td {
+    height: 44px;
+    max-height: 48px;
+}
+
+/*
+ * The row under the pointer lights up. Solid, not the dashboard's gradient: each cell would
+ * restart it. It goes above the frozen cells of other rows (z-index 15), so they do not cut
+ * off its glow.
+ */
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover {
+    position: relative;
+    z-index: 16;
+    box-shadow: var(--sl-highlight-glow);
+}
+
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td,
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td.is-sticky {
+    border-bottom-color: transparent;
+    background: var(--sl-fill);
+    color: #fff;
+}
+
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td:first-child {
+    border-radius: 12px 0 0 12px;
+}
+
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td:last-child {
+    border-radius: 0 12px 12px 0;
+}
+
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td :is(a, span, div, p, small, strong, svg):not(.status-badge, .status-badge *, .btn, .btn *) {
+    color: #fff;
+}
+
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td .status-badge > span {
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 70%);
+}
+
+body[data-theme] .next-table-wrapper table tbody tr:not(.next-table-empty-state-row):hover > td .btn {
+    border-color: rgb(255 255 255 / 35%);
+    background: rgb(255 255 255 / 16%);
+    color: #fff;
+}
+
+/* Ticked rows: a tint over the card colour, so frozen cells stay opaque. */
+body[data-theme] .next-table-wrapper table tbody tr:has(> td:first-child input[type='checkbox']:checked) > td {
+    background-color: var(--sl-surface);
+    background-image: linear-gradient(var(--sl-accent-soft), var(--sl-accent-soft));
+}
+
+/* Buttons */
+
+body[data-theme] .btn.btn-primary,
+body[data-theme] a.btn.btn-primary {
+    border-color: transparent;
+    background: var(--sl-button);
+    color: #fff;
+    transition:
+        box-shadow 160ms ease,
+        filter 160ms ease;
+}
+
+body[data-theme] .btn.btn-primary:focus-visible,
+body[data-theme] a.btn.btn-primary:focus-visible {
+    box-shadow:
+        0 0 0 3px var(--sl-accent-soft),
+        0 8px 20px -8px var(--sl-glow);
+}
+
+body[data-theme] .btn.btn-primary:hover:not(:disabled),
+body[data-theme] a.btn.btn-primary:hover:not(:disabled) {
+    background: var(--sl-button);
+    filter: brightness(1.06);
+    box-shadow: 0 8px 20px -8px var(--sl-glow);
+}
+
+/* Inputs: an accent ring on focus */
+
+body[data-theme] :is(input.form-input, textarea.form-input, select.form-select, .form-input.ember-power-select-trigger):focus,
+body[data-theme] :is(input.form-input, textarea.form-input, select.form-select):focus-visible {
+    border-color: var(--sl-accent);
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--sl-accent-soft);
+}
+
+/* Sidebar: the active item glows, others take a light tint on hover */
+
+body[data-theme] .next-view-container > nav.next-sidebar a.next-nav-item.active,
+body[data-theme] .next-view-container > nav.next-sidebar a.next-nav-item.active:hover {
+    background: var(--sl-highlight);
+    color: #fff;
+    box-shadow: 0 6px 16px -6px var(--sl-glow);
+}
+
+body[data-theme] .next-view-container > nav.next-sidebar a.next-nav-item.active .next-nav-item-icon-container svg {
+    color: #fff;
+}
+
+body[data-theme] .next-view-container > nav.next-sidebar a.next-nav-item:not(.active):hover {
+    background: var(--sl-accent-soft);
+    color: var(--sl-ink);
+}
+
+body[data-theme] .next-view-container > nav.next-sidebar a.next-nav-item:not(.active):hover .next-nav-item-icon-container svg {
+    color: var(--sl-accent);
+}
+
+body[data-theme] .next-sidebar .next-nav-item {
+    border-radius: 9px;
+}
+
+/* Dropdown menus */
+
+body[data-theme] .next-dd-menu {
+    border-color: var(--sl-border);
+    border-radius: 12px;
+    box-shadow: var(--sl-shadow);
+}
+
+body[data-theme] .next-dd-menu a.next-dd-item {
+    border-radius: 8px;
+}
+
+body[data-theme] .next-dd-menu a.next-dd-item:hover,
+body[data-theme] .next-dd-menu a.next-dd-item.active {
+    background: var(--sl-highlight);
+    color: #fff;
+}
+
+@media (width <= 767px) {
+    body[data-theme] .next-map-container-topbar:is(.next-topbar-table, .next-topbar-kanban),
+    .sl-page-tabs-row {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    body[data-theme] .next-view-section-body > .next-table-wrapper {
+        margin: 0.5rem 0.75rem 0.75rem;
+        border-radius: 14px;
+    }
+
+    /* The page shows through between the lit row and the card edge; on a phone keep it tight. */
+    body[data-theme] .next-view-section-body > .next-table-wrapper > table {
+        min-width: calc(100% - 0.5rem);
+        margin: 0 0.25rem;
+    }
+}

@@ -3,9 +3,8 @@
  * and an electric-blue "neon" accent - the selected tile, the row under the pointer, the
  * active tab and the chart lines glow in it.
  *
- * The accent is #2f6bff (#5b8cff on dark), deliberately not one of Tailwind's blue/sky hexes:
- * lib/navy-theme rewrites those to navy in every built stylesheet, and the glow needs the
- * brighter blue. Avoid Tailwind blue-* classes in these templates for the same reason.
+ * The accent is #2f6bff (#5b8cff on dark). The tokens live in theme.css, which gives every page
+ * this look; see there why they are not Tailwind blue/sky hexes.
  *
  * Chart colours were checked with the dataviz palette validator: series 1/2 are
  * #2f6bff/#f47230 on white and #5b8cff/#e76624 on #0e1a33 (both pass; the light orange is
@@ -14,60 +13,12 @@
  */
 
 .sl-stats {
-    --sl-surface: #fff;
-    --sl-wash: #f3f6fe;
-    --sl-border: rgb(15 23 42 / 8%);
-    --sl-ink: #111827;
-    --sl-ink-2: #556074;
-    --sl-ink-3: #646e81;
-    --sl-grid: #eef1f6;
-    --sl-axis: #d0d5dd;
-    --sl-accent: #2f6bff;
-    --sl-accent-soft: rgb(47 107 255 / 10%);
-    --sl-glow: rgb(47 107 255 / 45%);
-    --sl-series-1: #2f6bff;
-    --sl-series-2: #f47230;
-    --sl-good: #0aac23;
-    --sl-warning: #fbb315;
-    --sl-serious: #f18a59;
-    --sl-critical: #dc3c3d;
-    --sl-neutral: #a3acb9;
-    --sl-muted: #64748b;
-    --sl-good-text: #006c10;
-    --sl-bad-text: #b42318;
-    --sl-tooltip-bg: #0f1b3d;
-    --sl-tooltip-ink: #f5f8ff;
-    --sl-shadow: 0 1px 2px rgb(16 24 40 / 4%), 0 12px 32px -16px rgb(31 64 160 / 22%);
-
+    /* Colours: the --sl-* tokens in theme.css, shared with every page. Its wash is on the page. */
     display: flex;
     flex-direction: column;
     gap: 1rem;
     padding: 1.25rem 2.5rem 0.75rem;
     color: var(--sl-ink);
-    background: linear-gradient(180deg, var(--sl-wash) 0, rgb(243 246 254 / 0%) 26rem);
-}
-
-body[data-theme='dark'] .sl-stats {
-    --sl-surface: #0e1a33;
-    --sl-wash: rgb(14 26 51 / 55%);
-    --sl-border: rgb(91 140 255 / 16%);
-    --sl-ink: #eef2ff;
-    --sl-ink-2: #9aa7c2;
-    --sl-ink-3: #8291ad;
-    --sl-grid: rgb(148 163 184 / 12%);
-    --sl-axis: rgb(148 163 184 / 30%);
-    --sl-accent: #5b8cff;
-    --sl-accent-soft: rgb(91 140 255 / 14%);
-    --sl-glow: rgb(91 140 255 / 55%);
-    --sl-series-1: #5b8cff;
-    --sl-series-2: #e76624;
-    --sl-good-text: #53c556;
-    --sl-bad-text: #ff8b8b;
-    --sl-tooltip-bg: #16264d;
-    --sl-tooltip-ink: #eef2ff;
-    --sl-shadow: 0 0 0 1px rgb(91 140 255 / 6%), 0 18px 40px -20px rgb(47 107 255 / 55%);
-
-    background: linear-gradient(180deg, var(--sl-wash) 0, rgb(14 26 51 / 0%) 26rem);
 }
 
 /* Header and period filters */
@@ -124,7 +75,7 @@ body[data-theme='dark'] .sl-stats {
 
 .sl-stats-preset.is-active {
     color: #fff;
-    background: var(--sl-accent);
+    background: var(--sl-fill);
     box-shadow: 0 4px 14px -4px var(--sl-glow);
 }
 
@@ -1194,7 +1145,7 @@ body[data-theme='dark'] .sl-stats .sl-stats-date input[type='date'] {
 }
 
 .sl-page.is-current {
-    background: var(--sl-accent);
+    background: var(--sl-fill);
     color: #fff;
     box-shadow: 0 6px 16px -6px var(--sl-glow);
 }

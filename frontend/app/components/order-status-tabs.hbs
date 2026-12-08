@@ -1,0 +1,19 @@
+{{! Rendered among the header buttons; the tabs go into the strip that `mount` adds below the header. }}
+<span class="sl-page-tabs-anchor" hidden {{did-insert this.mount}}></span>
+{{#if this.strip}}
+    {{#in-element this.strip insertBefore=null}}
+        <nav class="sl-tabs sl-page-tabs" aria-label="Order status">
+            {{#each this.tabs as |tab|}}
+                <button
+                    type="button"
+                    class="sl-tab {{if tab.active 'is-active'}}"
+                    aria-pressed={{if tab.active "true" "false"}}
+                    data-test-order-status-tab={{tab.id}}
+                    {{on "click" (fn this.select tab)}}
+                >
+                    {{tab.label}}
+                </button>
+            {{/each}}
+        </nav>
+    {{/in-element}}
+{{/if}}
