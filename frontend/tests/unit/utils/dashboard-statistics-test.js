@@ -14,6 +14,7 @@ import {
     formatDay,
     formatDelta,
     formatMoney,
+    formatMonth,
     formatNumber,
     initials,
     isoDay,
@@ -129,6 +130,15 @@ module('Unit | Utility | dashboard-statistics', function () {
             assert.strictEqual(formatDate('not a date'), null);
             assert.strictEqual(formatDate('2026-12-0712:00'), null, 'digits run on');
             assert.strictEqual(formatDate('2026-13-45T00:00:00Z'), null, 'no such day');
+        });
+
+        test('formatMonth writes the month of a calendar day whatever the browser zone', function (assert) {
+            const month = (options) => new Intl.DateTimeFormat(undefined, { ...options, timeZone: 'UTC' }).format(new Date('2026-12-01T00:00:00Z'));
+
+            assert.strictEqual(formatMonth('2026-12-01'), month({ month: 'long', year: 'numeric' }));
+            assert.strictEqual(formatMonth('2026-12-01', { short: true }), month({ month: 'short' }));
+            assert.strictEqual(formatMonth(null), null);
+            assert.strictEqual(formatMonth('someday'), null);
         });
 
         test('formatDay writes a calendar day whatever the browser zone', function (assert) {

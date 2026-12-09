@@ -4,20 +4,22 @@ import { inject as service } from '@ember/service';
 import { later } from '@ember/runloop';
 import { isArray } from '@ember/array';
 import { task } from 'ember-concurrency';
+import { STATUSES } from '@summit_logistics/console/utils/organization-admin';
 import window from 'ember-window-mock';
 
 export default class ConsoleAdminOrganizationsDetailsController extends Controller {
     @service router;
     @service fetch;
     @service notifications;
-    @service modalsManager;
     @service session;
+    @service organizationActions;
     @service('universe/menu-service') menuService;
 
     get tabs() {
         const coreTabs = [
             { route: 'console.admin.organizations.details.index', label: 'Overview', icon: 'chart-simple', priority: 0 },
             { route: 'console.admin.organizations.details.users', label: 'Users', icon: 'users', priority: 10 },
+            { route: 'console.admin.organizations.details.invitations', label: 'Invitations', icon: 'envelope', priority: 20 },
             { route: 'console.admin.organizations.details.activity', label: 'Activity', icon: 'clock-rotate-left', priority: 30 },
             { route: 'console.admin.organizations.details.settings', label: 'Settings', icon: 'gear', priority: 40 },
         ];
@@ -101,6 +103,13 @@ export default class ConsoleAdminOrganizationsDetailsController extends Controll
                 icon: 'edit',
                 onClick: this.editOrganization,
             },
+            ...this.statusActions,
+            {
+                label: 'Archive Organization',
+                icon: 'box-archive',
+                class: 'text-red-600',
+                onClick: this.archiveOrganization,
+            },
             ...this.registeredActions.map((action) => ({
                 label: action.label || action.text || action.title,
                 icon: action.icon,
@@ -108,6 +117,19 @@ export default class ConsoleAdminOrganizationsDetailsController extends Controll
                 onClick: () => this.runRegisteredAction(action),
             })),
         ];
+    }
+
+    /**
+     * The statuses the organization can be given.
+     */
+    get statusActions() {
+        const labels = { active: 'Activate', inactive: 'Mark as Inactive', suspended: 'Suspend' };
+
+        return STATUSES.filter(({ value }) => value !== this.organizationStatus).map(({ value, icon }) => ({
+            label: labels[value],
+            icon,
+            onClick: () => this.organizationActions.setStatus(this.organization, value),
+        }));
     }
 
     get organization() {
@@ -191,23 +213,11 @@ export default class ConsoleAdminOrganizationsDetailsController extends Controll
     }
 
     @action editOrganization() {
-        this.modalsManager.show('modals/edit-organization', {
-            title: 'Edit Organization',
-            acceptButtonText: 'Save Changes',
-            acceptButtonIcon: 'save',
-            organization: this.organization,
-            confirm: async (modal) => {
-                modal.startLoading();
+        return this.organizationActions.edit(this.organization);
+    }
 
-                try {
-                    await this.organization.save();
-                    this.notifications.success('Organization updated.');
-                    return this.router.refresh();
-                } catch (error) {
-                    this.notifications.serverError(error);
-                }
-            },
-        });
+    @action archiveOrganization() {
+        return this.organizationActions.archive(this.organization, () => this.router.transitionTo('console.admin.organizations.archived'));
     }
 
     @action refresh() {

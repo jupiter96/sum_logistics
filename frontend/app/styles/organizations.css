@@ -1,0 +1,243 @@
+/*
+ * The admin's organization pages (app/components/admin/organizations*), in the look of the
+ * dashboard: cards, tiles and rows come from dashboard-statistics.css and theme.css.
+ */
+
+/* Tiles that are links */
+
+a.sl-stats-tile:focus-visible,
+a.sl-org-row:focus-visible {
+    outline: 2px solid var(--sl-accent);
+    outline-offset: 2px;
+}
+
+/* Forms: one column, with short fields side by side */
+
+.sl-form,
+.sl-form-grid {
+    display: grid;
+    gap: 0 1rem;
+}
+
+.sl-form-grid {
+    grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+}
+
+.sl-form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+}
+
+/* An open select is taller than its card. */
+.sl-org-create .sl-stats-card {
+    position: relative;
+}
+
+.sl-org-create .sl-stats-card:focus-within {
+    z-index: 2;
+}
+
+.sl-person {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.25;
+}
+
+.sl-person-name {
+    font-weight: 600;
+}
+
+.sl-person-detail {
+    overflow: hidden;
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    opacity: 0.75;
+}
+
+/* The overview: its five tiles in one row where they fit */
+
+@media (width >= 1200px) {
+    .sl-org-overview .sl-stats-tiles {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+/* Lists on the overview */
+
+.sl-org-lists {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 1rem;
+}
+
+.sl-org-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.sl-org-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--sl-border);
+    border-radius: 12px;
+    font-size: 0.8125rem;
+    color: var(--sl-ink);
+    transition:
+        background-color 160ms ease,
+        box-shadow 160ms ease,
+        color 160ms ease;
+}
+
+.sl-org-row .sl-cell-lines {
+    flex: 1 1 auto;
+}
+
+.sl-org-row .sl-primary {
+    font-weight: 600;
+}
+
+.sl-org-row-value {
+    flex: none;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--sl-ink-2);
+}
+
+.sl-org-row:hover,
+.sl-org-row:focus-visible {
+    z-index: 1;
+    border-color: transparent;
+    background: var(--sl-highlight);
+    color: #fff;
+    box-shadow: var(--sl-highlight-glow);
+}
+
+.sl-org-row:hover :is(.sl-secondary, .sl-org-row-value),
+.sl-org-row:focus-visible :is(.sl-secondary, .sl-org-row-value) {
+    color: rgb(255 255 255 / 80%);
+}
+
+.sl-org-row:hover .sl-avatar,
+.sl-org-row:focus-visible .sl-avatar {
+    background: rgb(255 255 255 / 20%);
+    color: #fff;
+    box-shadow: none;
+}
+
+.sl-org-row:hover .sl-dot,
+.sl-org-row:focus-visible .sl-dot {
+    box-shadow:
+        0 0 0 2px rgb(255 255 255 / 90%),
+        0 0 10px var(--t);
+}
+
+.sl-org-empty {
+    padding: 1.5rem 0;
+    font-size: 0.8125rem;
+    text-align: center;
+    color: var(--sl-ink-3);
+}
+
+/* One organization */
+
+.sl-org-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    padding-top: 0.9rem;
+    border-bottom: 1px solid var(--sl-border);
+    background: var(--sl-surface);
+    box-shadow: var(--sl-shadow);
+}
+
+.sl-org-tabs {
+    margin: 0.9rem 0 0;
+    padding: 0 1.5rem;
+    border-bottom: 0;
+}
+
+.sl-org-control {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.75rem;
+    border: 1px solid var(--sl-border);
+    border-radius: 12px;
+}
+
+.sl-org-danger {
+    border-color: rgb(220 60 61 / 30%);
+}
+
+/* Cards that hold a table, which reaches their edges */
+
+.sl-org-table-card {
+    padding: 1.1rem 0 0.5rem;
+}
+
+.sl-org-table-card > .sl-card-head {
+    padding: 0 1.25rem;
+}
+
+/* The page list's own card (theme.css) is not repeated inside this one. */
+body[data-theme] .sl-org-table-card .next-view-section-body > .next-table-wrapper {
+    margin: 0;
+    border: 0;
+    border-radius: 0 0 18px 18px;
+    box-shadow: none;
+}
+
+.sl-org-filter.form-select {
+    width: 9rem;
+    height: 2.25rem;
+    min-height: 2.25rem;
+    padding-top: 0;
+    padding-bottom: 0;
+    font-size: 0.8125rem;
+}
+
+/* A member of a suspended or archived organization */
+
+.sl-org-closed {
+    display: grid;
+    place-items: center;
+    height: 100%;
+    padding: 1.5rem;
+    overflow: auto;
+}
+
+.sl-org-closed-card {
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+    width: min(28rem, 100%);
+    text-align: center;
+}
+
+.sl-org-closed-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 3rem;
+    height: 3rem;
+    margin: 0 auto;
+    border-radius: 14px;
+    background: rgb(220 60 61 / 12%);
+    font-size: 1.25rem;
+    color: var(--sl-bad-text);
+}
+
+@media (width <= 767px) {
+    .sl-org-tabs {
+        padding: 0 1rem;
+    }
+}

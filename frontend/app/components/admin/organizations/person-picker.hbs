@@ -1,0 +1,21 @@
+<div class="fleetbase-power-select ember-model-select" data-test-person-picker ...attributes>
+    <PowerSelect
+        @search={{perform this.search}}
+        @selected={{@selected}}
+        @onChange={{@onSelect}}
+        @searchEnabled={{true}}
+        @allowClear={{true}}
+        @renderInPlace={{true}}
+        @placeholder="Select a person"
+        @searchPlaceholder="Name, email or phone"
+        @searchMessage="Type a name, email or phone number"
+        @noMatchesMessage="Nobody found"
+        @triggerClass="form-select form-input w-full"
+        as |person|
+    >
+        <span class="sl-person">
+            <span class="sl-person-name">{{person.name}}</span>
+            <span class="sl-person-detail">{{person.detail}}</span>
+        </span>
+    </PowerSelect>
+</div>

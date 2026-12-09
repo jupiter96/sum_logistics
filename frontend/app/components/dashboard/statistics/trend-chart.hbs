@@ -7,6 +7,7 @@
             {{/if}}
         </div>
         <div class="sl-chart-tools">
+            {{yield}}
             {{#if this.showLegend}}
                 <ul class="sl-legend" data-test-trend-chart-legend>
                     {{#each this.series as |series|}}
@@ -30,7 +31,7 @@
             <table class="sl-chart-table" data-test-trend-chart-table>
                 <thead>
                     <tr>
-                        <th scope="col">{{if @weekly "Week" "Day"}}</th>
+                        <th scope="col">{{this.unitLabel}}</th>
                         {{#each this.series as |series|}}
                             <th scope="col" class="is-number">{{series.label}}</th>
                         {{/each}}

@@ -1,0 +1,55 @@
+<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}}>
+    {{#let @options.form as |form|}}
+        <div class="modal-body-container pt-0i pb-4 text-gray-900 dark:text-white">
+            <div class="sl-stats-presets mb-4" role="group" aria-label="Person">
+                <button
+                    type="button"
+                    class="sl-stats-preset {{unless form.isNew 'is-active'}}"
+                    aria-pressed={{if form.isNew "false" "true"}}
+                    data-test-member-mode="existing"
+                    {{on "click" (fn form.set "mode" "existing")}}
+                >Existing person</button>
+                <button
+                    type="button"
+                    class="sl-stats-preset {{if form.isNew 'is-active'}}"
+                    aria-pressed={{if form.isNew "true" "false"}}
+                    data-test-member-mode="new"
+                    {{on "click" (fn form.set "mode" "new")}}
+                >New person</button>
+            </div>
+
+            {{#if form.isNew}}
+                <InputGroup @name="Name" @value={{form.name}} @required={{true}} maxlength="191" data-test-member-name />
+                <InputGroup @name="Email" @type="email" @value={{form.email}} @required={{true}} maxlength="191" data-test-member-email />
+                <InputGroup @name="Phone">
+                    <PhoneInput @value={{form.phone}} @onInput={{fn form.set "phone"}} class="form-input w-full" />
+                </InputGroup>
+            {{else}}
+                <InputGroup @name="Person">
+                    <Admin::Organizations::PersonPicker @organization={{@options.organization.public_id}} @selected={{form.person}} @onSelect={{fn form.set "person"}} />
+                </InputGroup>
+            {{/if}}
+
+            <InputGroup @name="Role">
+                <Admin::Organizations::RoleSelect @organization={{@options.organization.public_id}} @value={{form.role}} @onSelect={{fn form.set "role"}} />
+            </InputGroup>
+
+            <div class="space-y-3">
+                <Toggle @isToggled={{form.owner}} @onToggle={{fn form.set "owner"}} @label="Make this person the owner" data-test-member-owner />
+                {{#if form.canInvite}}
+                    <Toggle @isToggled={{form.invite}} @onToggle={{fn form.set "invite"}} @label="Ask first: they join once they accept an emailed invitation" data-test-member-invite />
+                {{/if}}
+            </div>
+
+            <p class="mt-3 text-xs text-gray-500 dark:text-gray-400" data-test-member-help>
+                {{#if form.isNew}}
+                    An account is created, and an invitation to choose a password is emailed.
+                {{else if (and form.invite form.canInvite)}}
+                    They are emailed an invitation and join once they accept it.
+                {{else}}
+                    They join at once and can switch to this organization.
+                {{/if}}
+            </p>
+        </div>
+    {{/let}}
+</Modal::Default>

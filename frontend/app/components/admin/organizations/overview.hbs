@@ -1,0 +1,101 @@
+<div class="sl-stats sl-org-overview {{if (and this.summary this.load.isRunning) 'is-refreshing'}}" data-test-organizations-overview ...attributes>
+    {{#if this.error}}
+        <div class="sl-stats-alert" role="alert" data-test-overview-error>
+            <FaIcon @icon="triangle-exclamation" />
+            <span>{{this.error}}</span>
+            <button type="button" {{on "click" this.refresh}}>Try again</button>
+        </div>
+    {{/if}}
+
+    {{#if this.summary}}
+        <div class="sl-stats-tiles">
+            {{#each this.tiles as |tile|}}
+                {{#if tile.route}}
+                    <LinkTo @route={{tile.route}} @query={{tile.query}} class="sl-stats-tile {{if tile.selected 'is-selected'}}" data-test-overview-tile={{tile.key}}>
+                        <Admin::Organizations::OverviewTile @tile={{tile}} />
+                    </LinkTo>
+                {{else}}
+                    <div class="sl-stats-tile" data-test-overview-tile={{tile.key}}>
+                        <Admin::Organizations::OverviewTile @tile={{tile}} />
+                    </div>
+                {{/if}}
+            {{/each}}
+        </div>
+
+        <div class="sl-stats-panel">
+            <div class="sl-stats-grid">
+                <Dashboard::Statistics::TrendChart
+                    class="sl-stats-card sl-stats-chart-card"
+                    @title={{this.growth.title}}
+                    @subtitle={{this.growth.subtitle}}
+                    @labels={{this.growth.labels}}
+                    @series={{this.growth.series}}
+                    @unit="month"
+                    @format="number"
+                >
+                    <div class="sl-stats-presets" role="group" aria-label="Chart">
+                        {{#each this.growthModes as |mode|}}
+                            <button
+                                type="button"
+                                class="sl-stats-preset {{if mode.active 'is-active'}}"
+                                aria-pressed={{if mode.active "true" "false"}}
+                                data-test-growth-mode={{mode.key}}
+                                {{on "click" (fn this.showGrowth mode.key)}}
+                            >{{mode.label}}</button>
+                        {{/each}}
+                    </div>
+                </Dashboard::Statistics::TrendChart>
+                <div class="sl-stats-card sl-stats-side-card">
+                    <Dashboard::Statistics::Breakdown @title="Organizations by status" @items={{this.statuses}} data-test-overview-statuses />
+                    {{#if this.plans.length}}
+                        <Dashboard::Statistics::Breakdown @title="Plans" @kind="bars" @items={{this.plans}} data-test-overview-plans />
+                    {{/if}}
+                    {{#if this.countries.length}}
+                        <Dashboard::Statistics::Breakdown @title="Countries" @kind="bars" @items={{this.countries}} data-test-overview-countries />
+                    {{/if}}
+                </div>
+            </div>
+
+            <div class="sl-org-lists">
+                {{#each this.lists as |list|}}
+                    <section class="sl-stats-card" data-test-overview-list={{list.key}}>
+                        <div class="sl-card-head">
+                            <h3 class="sl-card-title">{{list.title}}</h3>
+                        </div>
+                        {{#if list.rows.length}}
+                            <ul class="sl-org-list">
+                                {{#each list.rows as |row|}}
+                                    <li>
+                                        <LinkTo @route="console.admin.organizations.details" @model={{row.public_id}} class="sl-org-row" data-test-overview-row={{row.public_id}}>
+                                            <span class="sl-avatar" aria-hidden="true">{{row.initials}}</span>
+                                            <span class="sl-cell-lines">
+                                                <span class="sl-primary">{{row.name}}</span>
+                                                {{#if row.detail}}
+                                                    <span class="sl-secondary">{{row.detail}}</span>
+                                                {{/if}}
+                                            </span>
+                                            {{#if row.value}}
+                                                <span class="sl-org-row-value">{{row.value}}</span>
+                                            {{/if}}
+                                            {{#if row.tone}}
+                                                <span class="sl-dot sl-tone-{{row.tone}}" aria-hidden="true"></span>
+                                            {{/if}}
+                                        </LinkTo>
+                                    </li>
+                                {{/each}}
+                            </ul>
+                        {{else}}
+                            <p class="sl-org-empty">{{list.empty}}</p>
+                        {{/if}}
+                    </section>
+                {{/each}}
+            </div>
+        </div>
+    {{else if this.load.isRunning}}
+        <div class="sl-stats-tiles" aria-busy="true" data-test-overview-loading>
+            {{#each this.placeholders}}
+                <div class="sl-stats-tile is-placeholder"><span class="sl-stats-shimmer"></span></div>
+            {{/each}}
+        </div>
+    {{/if}}
+</div>

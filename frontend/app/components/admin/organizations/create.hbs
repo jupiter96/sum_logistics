@@ -1,0 +1,57 @@
+<form class="sl-stats sl-org-create" data-test-organization-create ...attributes {{on "submit" (perform this.create)}}>
+    <section class="sl-stats-card">
+        <div class="sl-card-head">
+            <div>
+                <h2 class="sl-card-title">Organization</h2>
+                <p class="sl-card-subtitle">Only the name is required. Everything can be changed later.</p>
+            </div>
+        </div>
+        <Admin::Organizations::Form @draft={{this.draft}} />
+        <div class="sl-form-grid">
+            <InputGroup @name="Status">
+                <Select @options={{this.statuses}} @optionValue="value" @optionLabel="label" @value={{this.status}} @onSelect={{fn (mut this.status)}} class="w-full" aria-label="Status" data-test-organization-status />
+            </InputGroup>
+            <InputGroup @name="Onboarding" @helpText="When complete, the owner goes straight to the console. Otherwise they are asked to set the organization up first.">
+                <Toggle @isToggled={{this.onboarded}} @onToggle={{fn (mut this.onboarded)}} @label={{if this.onboarded "Complete" "Incomplete"}} data-test-organization-onboarded />
+            </InputGroup>
+        </div>
+    </section>
+
+    <section class="sl-stats-card">
+        <div class="sl-card-head">
+            <div>
+                <h2 class="sl-card-title">Owner</h2>
+                <p class="sl-card-subtitle" data-test-owner-help>{{this.ownerHelp}}</p>
+            </div>
+            <div class="sl-stats-presets" role="group" aria-label="Owner">
+                {{#each this.ownerModes as |mode|}}
+                    <button
+                        type="button"
+                        class="sl-stats-preset {{if mode.active 'is-active'}}"
+                        aria-pressed={{if mode.active "true" "false"}}
+                        data-test-owner-mode={{mode.key}}
+                        {{on "click" (fn this.selectOwnerMode mode.key)}}
+                    >{{mode.label}}</button>
+                {{/each}}
+            </div>
+        </div>
+        {{#if (eq this.ownerMode "existing")}}
+            <InputGroup @name="Person">
+                <Admin::Organizations::PersonPicker @selected={{this.ownerPerson}} @onSelect={{this.selectOwner}} />
+            </InputGroup>
+        {{else if (eq this.ownerMode "new")}}
+            <div class="sl-form-grid">
+                <InputGroup @name="Owner name" @value={{this.ownerName}} @required={{true}} maxlength="191" data-test-owner-name />
+                <InputGroup @name="Owner email" @type="email" @value={{this.ownerEmail}} @required={{true}} maxlength="191" data-test-owner-email />
+                <InputGroup @name="Owner phone">
+                    <PhoneInput @value={{this.ownerPhone}} @onInput={{fn (mut this.ownerPhone)}} class="form-input w-full" />
+                </InputGroup>
+            </div>
+        {{/if}}
+    </section>
+
+    <div class="sl-form-actions">
+        <Button @text="Cancel" @icon="times" @onClick={{this.cancel}} @disabled={{this.create.isRunning}} />
+        <Button @buttonType="submit" @type="primary" @icon="plus" @text="Create Organization" @isLoading={{this.create.isRunning}} data-test-organization-submit />
+    </div>
+</form>

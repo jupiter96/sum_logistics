@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@summit_logistics/console/tests/helpers';
 import Service from '@ember/service';
+import { formatDay } from '@summit_logistics/console/utils/dashboard-statistics';
 
 /**
  * Every action on this controller opens a modal and does its work in the confirm callback,
@@ -12,7 +13,6 @@ module('Unit | Controller | console/admin/organizations/details/settings', funct
     hooks.beforeEach(function () {
         this.patched = [];
         this.patchRejectsWith = null;
-        this.saveRejectsWith = null;
         const context = this;
 
         class FetchStub extends Service {
@@ -46,16 +46,11 @@ module('Unit | Controller | console/admin/organizations/details/settings', funct
         this.owner.register('service:notifications', NotificationsStub);
         this.owner.register('service:modals-manager', ModalsManagerStub);
 
-        this.saved = 0;
         this.build = () => {
             const controller = this.owner.lookup('controller:console/admin/organizations/details/settings');
             controller.model = {
                 uuid: 'co_1',
                 name: 'Summit_logistics',
-                save: () => {
-                    this.saved++;
-                    return this.saveRejectsWith ? Promise.reject(this.saveRejectsWith) : Promise.resolve();
-                },
             };
 
             this.refreshes = 0;
@@ -77,71 +72,43 @@ module('Unit | Controller | console/admin/organizations/details/settings', funct
         };
     });
 
-    test('editOrganization opens the edit modal against the loaded organization', function (assert) {
+    test('editing, the status and archiving go through organization-actions', function (assert) {
         const controller = this.build();
+        const calls = [];
+        controller.organizationActions = {
+            edit: (...args) => calls.push(['edit', ...args]),
+            setStatus: (...args) => calls.push(['setStatus', ...args]),
+            archive: (...args) => calls.push(['archive', ...args]),
+        };
+        const transitions = [];
+        Object.defineProperty(controller.router, 'transitionTo', { configurable: true, value: (route) => transitions.push(route) });
 
         controller.editOrganization();
+        assert.deepEqual(calls.pop(), ['edit', controller.model]);
 
-        const { name, options } = this.modals().shown[0];
-        assert.strictEqual(name, 'modals/edit-organization');
-        assert.strictEqual(options.title, 'Edit Organization');
-        assert.strictEqual(options.acceptButtonText, 'Save Changes');
-        assert.strictEqual(options.organization, controller.model, 'the modal edits the loaded record');
+        controller.setStatus('suspended');
+        assert.deepEqual(calls.pop(), ['setStatus', controller.model, 'suspended']);
+
+        controller.archive();
+        const [name, organization, onDone] = calls.pop();
+        assert.strictEqual(name, 'archive');
+        assert.strictEqual(organization, controller.model);
+        onDone();
+        assert.deepEqual(transitions, ['console.admin.organizations.archived']);
     });
 
-    test('confirming the edit saves the organization and reloads', async function (assert) {
+    test('the settings list what can be edited', function (assert) {
         const controller = this.build();
-        controller.editOrganization();
-        const modal = this.modal();
+        controller.model = { name: 'Acme', country: 'SG', trial_ends_at: new Date('2027-01-31T23:59:59Z') };
 
-        await this.modals().shown[0].options.confirm(modal);
+        const value = (label) => controller.settings.find((setting) => setting.label === label).value;
+        assert.strictEqual(value('Name'), 'Acme');
+        assert.strictEqual(value('Country'), 'SG');
+        assert.strictEqual(value('Trial ends'), formatDay('2027-01-31'));
+        assert.strictEqual(value('Plan'), undefined);
 
-        assert.strictEqual(this.saved, 1);
-        assert.deepEqual(modal.calls, ['startLoading']);
-        assert.deepEqual(this.notifications().successes, ['Organization updated.']);
-        assert.strictEqual(this.refreshes, 1);
-    });
-
-    test('a failed edit is reported and nothing reloads', async function (assert) {
-        const failure = new Error('save rejected');
-        this.saveRejectsWith = failure;
-        const controller = this.build();
-        controller.editOrganization();
-
-        await this.modals().shown[0].options.confirm(this.modal());
-
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
-        assert.strictEqual(this.refreshes, 0);
-    });
-
-    test('setStatus asks for confirmation naming the new status', function (assert) {
-        this.build().setStatus('suspended');
-
-        const options = this.modals().confirmed[0];
-        assert.strictEqual(options.title, 'Update Organization Status');
-        assert.strictEqual(options.body, 'Set this organization status to suspended?');
-        assert.strictEqual(options.acceptButtonText, 'Update Status');
-    });
-
-    test('confirming a status change patches the organization and reloads', async function (assert) {
-        this.build().setStatus('active');
-
-        await this.modals().confirmed[0].confirm(this.modal());
-
-        assert.deepEqual(this.patched, [{ path: 'companies/co_1/status', payload: { status: 'active' } }]);
-        assert.deepEqual(this.notifications().successes, ['Organization status updated.']);
-        assert.strictEqual(this.refreshes, 1);
-    });
-
-    test('a failed status change is reported and nothing reloads', async function (assert) {
-        const failure = new Error('status patch rejected');
-        this.patchRejectsWith = failure;
-        this.build().setStatus('active');
-
-        await this.modals().confirmed[0].confirm(this.modal());
-
-        assert.deepEqual(this.notifications().serverErrors, [failure]);
-        assert.strictEqual(this.refreshes, 0);
+        controller.model = undefined;
+        assert.strictEqual(value('Trial ends'), null, 'no trial and no organization are no trouble');
     });
 
     test('setOnboarding words its prompt for completing onboarding', function (assert) {

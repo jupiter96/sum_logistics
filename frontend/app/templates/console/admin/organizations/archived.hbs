@@ -1,0 +1,36 @@
+{{page-title "Archived organizations"}}
+
+<Layout::Section::Header
+    @title={{t "console.admin.organizations.index.title"}}
+    @searchQuery={{this.query}}
+    @onSearch={{this.search}}
+    @searchPlaceholder="Search archived organizations or owners"
+    @searchInputClass="admin-organization-resource-search"
+    @actionsWrapperClass="space-x-1"
+/>
+<Admin::Organizations::Nav />
+
+<Layout::Section::Body>
+    <Table
+        @rows={{@model.rows}}
+        @columns={{this.columns}}
+        @pagination={{true}}
+        @paginationMeta={{@model.meta}}
+        @page={{this.page}}
+        @onPageChange={{fn (mut this.page)}}
+        @searchQuery={{this.query}}
+        @isFiltered={{this.isFiltered}}
+        @emptyStateComponent={{component
+            "table/empty-state"
+            variant="compact"
+            icon="box-archive"
+            title="No archived organizations"
+            description="Organizations you archive are kept here and can be restored."
+            filteredTitle="No archived organizations match your search"
+            filteredDescription="Try another name, owner or public ID."
+            primaryText="Clear search"
+            primaryIcon="filter-circle-xmark"
+            primaryAction=(if this.isFiltered this.clearSearch)
+        }}
+    />
+</Layout::Section::Body>

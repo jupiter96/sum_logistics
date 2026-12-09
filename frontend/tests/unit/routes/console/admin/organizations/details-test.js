@@ -1,6 +1,7 @@
 import { module, test } from 'qunit';
 import { setupTest } from '@summit_logistics/console/tests/helpers';
 import Service from '@ember/service';
+import { formatDay } from '@summit_logistics/console/utils/dashboard-statistics';
 
 module('Unit | Route | console/admin/organizations/details', function (hooks) {
     setupTest(hooks);
@@ -26,6 +27,117 @@ module('Unit | Route | console/admin/organizations/details', function (hooks) {
             },
         ]);
         assert.deepEqual(model, { id: 'co_1' });
+    });
+
+    test('an archived organization leads to the archive; any other failure is an error', async function (assert) {
+        const failure = new Error('Server Error');
+        let archive = { name: 'Acme' };
+        class FetchStub extends Service {
+            get(path) {
+                if (path.startsWith('companies/')) {
+                    return Promise.reject(failure);
+                }
+
+                return path === 'admin/organizations/company_abc' ? Promise.resolve({ archive }) : Promise.reject(new Error('Not found'));
+            }
+        }
+        class NotificationsStub extends Service {
+            infos = [];
+            info(message) {
+                this.infos.push(message);
+            }
+        }
+        this.owner.register('service:fetch', FetchStub);
+        this.owner.register('service:notifications', NotificationsStub);
+
+        const route = this.owner.lookup('route:console/admin/organizations/details');
+        const redirects = [];
+        Object.defineProperty(route.router, 'replaceWith', { configurable: true, value: (...args) => redirects.push(args) });
+
+        await route.model({ public_id: 'company_abc' });
+        assert.deepEqual(redirects, [['console.admin.organizations.archived', { queryParams: { query: 'company_abc' } }]]);
+        assert.strictEqual(route.notifications.infos.length, 1);
+
+        archive = null;
+        await assert.rejects(route.model({ public_id: 'company_abc' }), /Server Error/, 'it is there and not archived');
+        await assert.rejects(route.model({ public_id: 'company_none' }), /Server Error/, 'it is not there at all');
+        assert.strictEqual(redirects.length, 1);
+    });
+});
+
+module('Unit | Route | console/admin/organizations/details/invitations', function (hooks) {
+    setupTest(hooks);
+
+    test('model lists the invitations as they are shown', async function (assert) {
+        const paths = [];
+        class FetchStub extends Service {
+            get(path) {
+                paths.push(path);
+
+                return Promise.resolve({
+                    invitations: [
+                        { uuid: 'i1', email: 'a@acme.test', name: null, is_member: false, created_at: '2026-12-01T08:00:00Z', expires_at: '2026-12-08T08:00:00Z' },
+                        { uuid: 'i2', email: 'b@acme.test', name: 'Bea', is_member: true, created_at: '2026-12-02T08:00:00Z', expires_at: null },
+                    ],
+                });
+            }
+        }
+        this.owner.register('service:fetch', FetchStub);
+        const route = this.owner.lookup('route:console/admin/organizations/details/invitations');
+        const organization = { public_id: 'company_abc' };
+        route.modelFor = () => organization;
+
+        const model = await route.model();
+
+        assert.deepEqual(paths, ['admin/organizations/company_abc/invitations']);
+        assert.strictEqual(model.organization, organization);
+        assert.deepEqual(
+            model.invitations.map(({ nameLabel, purpose, sentLabel, expiresLabel }) => [nameLabel, purpose, sentLabel, expiresLabel]),
+            [
+                ['a@acme.test', 'Join the organization', formatDay('2026-12-01'), formatDay('2026-12-08')],
+                ['Bea', 'Choose a password', formatDay('2026-12-02'), null],
+            ]
+        );
+    });
+});
+
+module('Unit | Route | console/admin/organizations/archived', function (hooks) {
+    setupTest(hooks);
+
+    test('model lists a page of archived organizations', async function (assert) {
+        const requests = [];
+        class FetchStub extends Service {
+            get(path, query) {
+                requests.push({ path, query });
+
+                return Promise.resolve({
+                    organizations: [
+                        { public_id: 'company_1', owner: { name: 'Ana', email: 'ana@acme.test' }, archived_at: '2026-12-01T08:00:00Z' },
+                        { public_id: 'company_2', owner: { name: 'Bo', email: null }, archived_at: '2026-12-02T08:00:00Z' },
+                        { public_id: 'company_3', owner: null, archived_at: '2026-12-03T08:00:00Z' },
+                    ],
+                    meta: { total: 3 },
+                });
+            }
+        }
+        this.owner.register('service:fetch', FetchStub);
+        const route = this.owner.lookup('route:console/admin/organizations/archived');
+
+        const model = await route.model({ page: 2, limit: 20, query: undefined });
+
+        assert.deepEqual(requests, [{ path: 'admin/organizations/archived', query: { page: 2, limit: 20 } }], 'a search that is not set is not sent');
+        assert.deepEqual(model.meta, { total: 3 });
+        assert.deepEqual(
+            model.rows.map(({ ownerLabel, archivedLabel }) => [ownerLabel, archivedLabel]),
+            [
+                ['ana@acme.test', formatDay('2026-12-01')],
+                ['Bo', formatDay('2026-12-02')],
+                ['No owner', formatDay('2026-12-03')],
+            ]
+        );
+        for (const param of ['page', 'limit', 'query']) {
+            assert.true(route.queryParams[param].refreshModel, `${param} refreshes`);
+        }
     });
 });
 
@@ -95,7 +207,7 @@ module('Unit | Route | console/admin/organizations/details/users', function (hoo
     setupTest(hooks);
 
     hooks.beforeEach(function () {
-        this.response = { users: [{ uuid: 'user_1' }], meta: { total: 1 } };
+        this.response = { users: [{ uuid: 'user_1', membership: { role_name: 'Driver', joined_at: '2026-12-01T08:00:00Z' } }], meta: { total: 1 } };
         const context = this;
         class FetchStub extends Service {
             get(path, query) {
@@ -118,18 +230,22 @@ module('Unit | Route | console/admin/organizations/details/users', function (hoo
     test('every nested list param refreshes the model', function (assert) {
         const route = this.build();
 
-        for (const param of ['nestedPage', 'nestedLimit', 'nestedSort', 'nestedQuery']) {
+        for (const param of ['nestedPage', 'nestedLimit', 'nestedSort', 'nestedQuery', 'nestedStatus', 'nestedRole']) {
             assert.true(route.queryParams[param].refreshModel, `${param} refreshes`);
         }
     });
 
     test('model requests a paginated page of the organization members', async function (assert) {
-        const model = await this.build().model({ nestedPage: 2, nestedLimit: 10, nestedSort: '-created_at', nestedQuery: 'jane' });
+        const model = await this.build().model({ nestedPage: 2, nestedLimit: 10, nestedSort: '-created_at', nestedQuery: 'jane', nestedStatus: 'pending', nestedRole: '' });
 
-        assert.strictEqual(this.request.path, 'companies/company_abc/users');
-        assert.deepEqual(this.request.query, { page: 2, limit: 10, sort: '-created_at', query: 'jane', paginate: 1 });
+        assert.strictEqual(this.request.path, 'admin/organizations/company_abc/members');
+        assert.deepEqual(this.request.query, { page: 2, limit: 10, sort: '-created_at', query: 'jane', status: 'pending' }, 'a filter that is not set is not sent');
         assert.deepEqual(model.meta, { total: 1 }, 'the paging meta is kept for the table');
-        assert.deepEqual(model.toArray(), [{ uuid: 'user_1', modelName: 'user' }], 'each row is turned into a user model');
+        assert.deepEqual(
+            model.toArray(),
+            [{ uuid: 'user_1', modelName: 'user', membership: { role_name: 'Driver', joined_at: '2026-12-01T08:00:00Z', joined: formatDay('2026-12-01') } }],
+            'each row is turned into a user model that knows its place in the organization'
+        );
     });
 
     test('a response that is not a list is passed through untouched', async function (assert) {

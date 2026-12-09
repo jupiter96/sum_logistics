@@ -44,7 +44,25 @@
             />
         {{/if}}
     {{/each}}
+    {{#if this.selectedOrganizations.length}}
+        <DropdownButton @text="{{this.selectedOrganizations.length}} selected" @icon="list-check" @type="default" @size="sm" @renderInPlace={{true}} data-test-bulk-actions as |dd|>
+            <div class="next-dd-menu mt-1 mx-0">
+                {{#each this.bulkActions as |item|}}
+                    {{#if item.separator}}
+                        <div class="next-dd-menu-seperator"></div>
+                    {{else}}
+                        <button type="button" class="next-dd-item {{item.class}}" {{on "click" (dropdown-fn dd item.fn)}}>
+                            <FaIcon @icon={{item.icon}} class="mr-2" />
+                            <span>{{item.label}}</span>
+                        </button>
+                    {{/if}}
+                {{/each}}
+            </div>
+        </DropdownButton>
+    {{/if}}
+    <Button @icon="plus" @type="primary" @text="New organization" @size="sm" @onClick={{this.newOrganization}} />
 </Layout::Section::Header>
+<Admin::Organizations::Nav />
 
 <Layout::Section::Body>
     <Table
@@ -59,7 +77,6 @@
         @selectable={{true}}
         @canSelectAll={{true}}
         @checkboxSticky={{true}}
-        @onRowClick={{this.goToCompany}}
         @searchQuery={{this.query}}
         @isFiltered={{this.isFiltered}}
         @emptyStateComponent={{component

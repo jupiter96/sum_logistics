@@ -1,0 +1,14 @@
+<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}}>
+    <div class="modal-body-container space-y-3 pt-0i pb-4 text-sm text-gray-900 dark:text-white">
+        <p data-test-archive-subject>
+            Archive
+            <strong>{{@options.subject}}</strong>? Members can no longer open it and its API keys stop working. Nothing is deleted, and it can be restored from the Archived tab.
+        </p>
+        <InputGroup @name="Reason (optional)" @wrapperClass="mb-0i">
+            <textarea class="form-input w-full" rows="2" maxlength="500" aria-label="Reason" data-test-archive-reason {{on "input" this.typeReason}}></textarea>
+        </InputGroup>
+        <InputGroup @name={{concat "Type “" @options.phrase "” to confirm"}} @wrapperClass="mb-0i">
+            <input type="text" class="form-input w-full" autocomplete="off" aria-label="Confirmation" data-test-archive-phrase {{on "input" this.typePhrase}} />
+        </InputGroup>
+    </div>
+</Modal::Default>

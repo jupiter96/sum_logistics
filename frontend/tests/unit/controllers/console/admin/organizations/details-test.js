@@ -22,28 +22,6 @@ class NotificationsStub extends Service {
     }
 }
 
-class ModalsManagerStub extends Service {
-    lastOptions = null;
-    shown = [];
-    show(name, options) {
-        this.shown.push(name);
-        this.lastOptions = options;
-        return Promise.resolve();
-    }
-}
-
-function fakeModal() {
-    return {
-        loading: false,
-        startLoading() {
-            this.loading = true;
-        },
-        stopLoading() {
-            this.loading = false;
-        },
-    };
-}
-
 function organization(attrs = {}) {
     return {
         public_id: 'pub_1',
@@ -77,13 +55,11 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         }
 
         this.owner.register('service:notifications', NotificationsStub);
-        this.owner.register('service:modals-manager', ModalsManagerStub);
         this.owner.register('service:fetch', FetchStub);
         this.owner.register('service:session', SessionStub);
 
         this.controller = this.owner.lookup('controller:console/admin/organizations/details');
         this.notifications = this.owner.lookup('service:notifications');
-        this.modals = this.owner.lookup('service:modals-manager');
 
         this.menuItems = {};
         Object.defineProperty(this.controller.menuService, 'getMenuItems', {
@@ -153,7 +129,7 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
     test('the core tabs are always present and ordered by priority', function (assert) {
         const labels = this.controller.tabs.map((t) => t.label);
 
-        assert.deepEqual(labels, ['Overview', 'Users', 'Activity', 'Settings']);
+        assert.deepEqual(labels, ['Overview', 'Users', 'Invitations', 'Activity', 'Settings']);
     });
 
     test('registered tabs are merged in, filtered and sorted', function (assert) {
@@ -183,7 +159,7 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         this.menuItems['console:admin:organization:tabs'] = undefined;
 
         assert.deepEqual(this.controller.visibleRegisteredTabs, []);
-        assert.strictEqual(this.controller.tabs.length, 4, 'only the core tabs remain');
+        assert.strictEqual(this.controller.tabs.length, 5, 'only the core tabs remain');
     });
 
     test('isTabActive matches the current route, including nested routes', function (assert) {
@@ -228,7 +204,7 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         const items = this.controller.actionMenuItems;
         const labels = items.map((i) => i.label);
 
-        assert.deepEqual(labels, ['Impersonate Owner', 'Copy Public ID', 'Copy UUID', 'Refresh', 'Edit Settings', 'Extension Action']);
+        assert.deepEqual(labels, ['Impersonate Owner', 'Copy Public ID', 'Copy UUID', 'Refresh', 'Edit Settings', 'Mark as Inactive', 'Suspend', 'Archive Organization', 'Extension Action']);
         assert.false(items[0].disabled, 'impersonation is enabled when there is an owner');
 
         this.controller.model = organization({});
@@ -263,30 +239,30 @@ module('Unit | Controller | console/admin/organizations/details', function (hook
         assert.strictEqual(this.refreshed, 1);
     });
 
-    test('editOrganization saves the organization and refreshes', async function (assert) {
-        const org = organization();
+    test('the organization is edited, given a status and archived through organization-actions', function (assert) {
+        const calls = [];
+        this.controller.organizationActions = {
+            edit: (...args) => calls.push(['edit', ...args]),
+            setStatus: (...args) => calls.push(['setStatus', ...args]),
+            archive: (...args) => calls.push(['archive', ...args]),
+        };
+        const org = organization({ status: 'suspended' });
         this.controller.model = org;
 
         this.controller.editOrganization();
-        assert.strictEqual(this.modals.shown.at(-1), 'modals/edit-organization');
+        assert.deepEqual(calls.pop(), ['edit', org]);
 
-        await this.modals.lastOptions.confirm(fakeModal());
+        const item = (label) => this.controller.actionMenuItems.find((action) => action.label === label);
+        assert.notOk(item('Suspend'), 'the status it already has is not offered');
+        item('Activate').onClick();
+        assert.deepEqual(calls.pop(), ['setStatus', org, 'active']);
 
-        assert.strictEqual(org.saved, 1);
-        assert.deepEqual(this.notifications.successes.at(-1), 'Organization updated.');
-        assert.strictEqual(this.refreshed, 1);
-    });
-
-    test('a failed save is reported and does not refresh', async function (assert) {
-        this.controller.model = organization({
-            save: () => Promise.reject(new Error('bad')),
-        });
-
-        this.controller.editOrganization();
-        await this.modals.lastOptions.confirm(fakeModal());
-
-        assert.strictEqual(this.notifications.errors.length, 1);
-        assert.strictEqual(this.refreshed, 0);
+        item('Archive Organization').onClick();
+        const [name, archived, onDone] = calls.pop();
+        assert.strictEqual(name, 'archive');
+        assert.strictEqual(archived, org);
+        onDone();
+        assert.deepEqual(this.transitions.at(-1), ['console.admin.organizations.archived'], 'an archived organization has no pages to stay on');
     });
 
     test('runRegisteredAction prefers onClick, then a route', function (assert) {
@@ -363,7 +339,7 @@ module('Unit | Controller | console/admin/organizations/details | registry fallb
 
         assert.deepEqual(this.controller.visibleRegisteredTabs, [], 'a non-array tab registry is ignored');
         assert.deepEqual(this.controller.registeredActions, [], 'so is a non-array action registry');
-        assert.strictEqual(this.controller.tabs.length, 4, 'only the four core tabs remain');
+        assert.strictEqual(this.controller.tabs.length, 5, 'only the core tabs remain');
     });
 
     test('registered tabs must declare both a slug and a component', function (assert) {
@@ -422,7 +398,7 @@ module('Unit | Controller | console/admin/organizations/details | registry fallb
     test('a registered action label falls back through text and title', function (assert) {
         this.menuItems['console:admin:organization:actions'] = [{ label: 'By label' }, { text: 'By text' }, { title: 'By title' }];
 
-        const labels = this.controller.actionMenuItems.slice(5).map((item) => item.label);
+        const labels = this.controller.actionMenuItems.slice(-3).map((item) => item.label);
 
         assert.deepEqual(labels, ['By label', 'By text', 'By title']);
     });
@@ -523,7 +499,6 @@ module('Unit | Controller | console/admin/organizations/details | impersonation'
         }
 
         this.owner.register('service:notifications', NotificationsStub);
-        this.owner.register('service:modals-manager', ModalsManagerStub);
         this.owner.register('service:fetch', FetchStub);
         this.owner.register('service:session', SessionStub);
 

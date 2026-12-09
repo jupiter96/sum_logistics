@@ -1,0 +1,26 @@
+{{#if this.message}}
+    <div class="sl-org-closed" role="alert" data-test-closed-organization>
+        <div class="sl-stats-card sl-org-closed-card">
+            <span class="sl-org-closed-icon"><FaIcon @icon="lock" /></span>
+            <h1 class="sl-card-title">This organization is closed</h1>
+            <p class="text-sm" data-test-closed-message>{{this.message}}</p>
+            {{#if this.others.length}}
+                <div class="sl-org-list">
+                    {{#each this.others as |organization|}}
+                        <button type="button" class="sl-org-row" data-test-switch-organization={{organization.uuid}} {{on "click" (fn @onSwitch organization)}}>
+                            <span class="sl-primary">{{organization.name}}</span>
+                            <span class="sl-org-row-value ml-auto">Switch</span>
+                        </button>
+                    {{/each}}
+                </div>
+            {{/if}}
+            <div>
+                <Button @text="Sign out" @icon="right-from-bracket" @onClick={{this.signOut}} data-test-closed-sign-out />
+            </div>
+        </div>
+    </div>
+{{else if this.check.isRunning}}
+    <div class="sl-org-closed"><Spinner /></div>
+{{else}}
+    {{yield}}
+{{/if}}

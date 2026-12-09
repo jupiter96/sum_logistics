@@ -1,0 +1,12 @@
+{{page-title "New organization"}}
+
+<Layout::Section::Header @title="New organization">
+    <Button @icon="arrow-left" @text="Back" @size="sm" @onClick={{transition-to "console.admin.organizations.index"}} />
+</Layout::Section::Header>
+
+<Layout::Section::Body class="h-full overflow-y-scroll">
+    <div class="mx-auto w-full max-w-5xl">
+        <Admin::Organizations::Create />
+    </div>
+    <Spacer @height="200px" />
+</Layout::Section::Body>

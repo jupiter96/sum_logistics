@@ -2,10 +2,10 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { action } from '@ember/object';
 import { htmlSafe } from '@ember/template';
-import { currencyDecimals, formatDay, formatMoney, formatNumber, majorUnits, niceScale, tickIndexes } from '@summit_logistics/console/utils/dashboard-statistics';
+import { currencyDecimals, formatDay, formatMoney, formatMonth, formatNumber, majorUnits, niceScale, tickIndexes } from '@summit_logistics/console/utils/dashboard-statistics';
 
 /**
- * A statistic per day (or per week) as lines or columns on one axis.
+ * A statistic per day (or per week or month) as lines or columns on one axis.
  *
  * Lines are SVG paths in a 1000 × 1000 box that stretches to the plot, with strokes that keep
  * their width; columns, markers, labels and the tooltip are HTML placed by percentage, so they
@@ -14,6 +14,7 @@ import { currencyDecimals, formatDay, formatMoney, formatNumber, majorUnits, nic
  *
  * @argument {string[]} labels       the first day ("Y-m-d") of each point
  * @argument {boolean}  weekly       points are weeks
+ * @argument {?string}  unit         'month' when points are months
  * @argument {?number[]} days        how many days each point covers, when a week is short
  * @argument {Array}    series       [{ key, label, kind: 'line'|'column', color, values }]
  * @argument {string}   format       'number' or 'money' (values in minor units)
@@ -72,11 +73,12 @@ export default class DashboardStatisticsTrendChartComponent extends Component {
      * on narrow screens where they would run into each other.
      */
     get xTicks() {
-        const indexes = tickIndexes(this.count);
+        // The names of months are short enough to show them all.
+        const indexes = tickIndexes(this.count, this.isMonthly ? 12 : undefined);
         const major = new Set([indexes[0], indexes[Math.floor((indexes.length - 1) / 2)], indexes[indexes.length - 1]]);
 
         return indexes.map((index) => ({
-            label: formatDay(this.labels[index], { short: true }),
+            label: this.isMonthly ? formatMonth(this.labels[index], { short: true }) : formatDay(this.labels[index], { short: true }),
             edge: this.count > 1 && index === 0 ? 'start' : this.count > 1 && index === this.count - 1 ? 'end' : null,
             minor: !major.has(index),
             style: htmlSafe(`left: ${this.center(index)}%`),
@@ -140,10 +142,26 @@ export default class DashboardStatisticsTrendChartComponent extends Component {
     }
 
     get plotLabel() {
-        return `${this.args.title ?? 'Chart'}. Use the left and right arrow keys to read each ${this.args.weekly ? 'week' : 'day'}.`;
+        return `${this.args.title ?? 'Chart'}. Use the left and right arrow keys to read each ${this.unitLabel.toLowerCase()}.`;
+    }
+
+    get isMonthly() {
+        return this.args.unit === 'month';
+    }
+
+    get unitLabel() {
+        if (this.isMonthly) {
+            return 'Month';
+        }
+
+        return this.args.weekly ? 'Week' : 'Day';
     }
 
     pointLabel(index) {
+        if (this.isMonthly) {
+            return formatMonth(this.labels[index]);
+        }
+
         const day = formatDay(this.labels[index]);
         if (!this.args.weekly) {
             return day;

@@ -366,7 +366,7 @@ module('Unit | Controller | console/admin/organizations/index', function (hooks)
         const actions = columns.at(-1).actions;
         assert.deepEqual(
             actions.map((a) => a.label),
-            ['View Organization', 'Open Activity', 'Impersonate Owner', 'Copy Public ID', 'Copy UUID']
+            ['View Organization', 'Open Activity', 'Edit', 'Impersonate Owner', 'Copy Public ID', 'Copy UUID', undefined, 'Activate', 'Mark as Inactive', 'Suspend', 'Archive']
         );
 
         // the copy actions are inline arrows — drive them to prove they pass the right field
@@ -374,8 +374,8 @@ module('Unit | Controller | console/admin/organizations/index', function (hooks)
         const originalClipboard = navigator.clipboard;
         Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (v) => written.push(v) } });
         try {
-            actions[3].fn({ public_id: 'pub_1', uuid: 'uuid_1' });
             actions[4].fn({ public_id: 'pub_1', uuid: 'uuid_1' });
+            actions[5].fn({ public_id: 'pub_1', uuid: 'uuid_1' });
             assert.deepEqual(written, ['pub_1', 'uuid_1']);
         } finally {
             Object.defineProperty(navigator, 'clipboard', { configurable: true, value: originalClipboard });
@@ -610,8 +610,8 @@ module('Unit | Controller | console/admin/organizations/index | actions', functi
         );
         assert.strictEqual(exportButton.onClick, controller.exportOrganization);
         assert.deepEqual(
-            controller.bulkActions.map((action) => action.label),
-            ['Export selected']
+            controller.bulkActions.filter((action) => action.label).map((action) => action.label),
+            ['Export selected', 'Activate', 'Mark as inactive', 'Suspend', 'Archive']
         );
 
         views.items[0].onClick();
@@ -633,6 +633,99 @@ module('Unit | Controller | console/admin/organizations/index | actions', functi
         }
 
         assert.deepEqual(written, ['company_1', 'uuid-1']);
+    });
+});
+
+module('Unit | Controller | console/admin/organizations/index | managing', function (hooks) {
+    setupTest(hooks);
+
+    hooks.beforeEach(function () {
+        this.owner.register('service:intl', IntlStub);
+        this.owner.register('service:notifications', NotificationsStub);
+        this.controller = this.owner.lookup('controller:console/admin/organizations/index');
+
+        this.calls = [];
+        const record =
+            (name) =>
+            (...args) =>
+                this.calls.push([name, ...args]);
+        this.controller.organizationActions = {
+            edit: record('edit'),
+            setStatus: record('setStatus'),
+            archive: record('archive'),
+            setStatuses: record('setStatuses'),
+            archiveAll: record('archiveAll'),
+        };
+
+        this.refreshed = 0;
+        this.transitions = [];
+        Object.defineProperty(this.controller.router, 'refresh', { configurable: true, value: () => this.refreshed++ });
+        Object.defineProperty(this.controller.router, 'transitionTo', { configurable: true, value: (route) => this.transitions.push(route) });
+    });
+
+    test('a row can be edited, given a status and archived', function (assert) {
+        const company = { public_id: 'company_1' };
+        const act = (label) =>
+            this.controller.columns
+                .at(-1)
+                .actions.find((action) => action.label === label)
+                .fn(company);
+
+        act('Edit');
+        act('Activate');
+        act('Mark as Inactive');
+        act('Suspend');
+        act('Archive');
+
+        assert.deepEqual(this.calls, [
+            ['edit', company],
+            ['setStatus', company, 'active'],
+            ['setStatus', company, 'inactive'],
+            ['setStatus', company, 'suspended'],
+            ['archive', company],
+        ]);
+    });
+
+    test('the selected rows are managed together, and unticked afterwards', function (assert) {
+        const acme = EmberObject.create({ id: '1', checked: true });
+        const beta = EmberObject.create({ id: '2', checked: true });
+        this.controller.model = A([acme, beta, EmberObject.create({ id: '3', checked: false })]);
+        const act = (label) => this.controller.bulkActions.find((action) => action.label === label).fn();
+
+        act('Activate');
+        act('Mark as inactive');
+        act('Suspend');
+        act('Archive');
+
+        assert.deepEqual(
+            this.calls.map(([name, organizations, status]) => [name, organizations.map(({ id }) => id).join(), typeof status === 'string' ? status : null]),
+            [
+                ['setStatuses', '1,2', 'active'],
+                ['setStatuses', '1,2', 'inactive'],
+                ['setStatuses', '1,2', 'suspended'],
+                ['archiveAll', '1,2', null],
+            ]
+        );
+
+        this.calls[0].at(-1)();
+        assert.strictEqual(this.controller.selectedOrganizations.length, 0);
+        assert.false(acme.checked);
+        assert.strictEqual(this.refreshed, 1);
+    });
+
+    test('a new organization has its own page', function (assert) {
+        this.controller.newOrganization();
+
+        assert.deepEqual(this.transitions, ['console.admin.organizations.new']);
+    });
+
+    test('the status filter offers the statuses there are', function (assert) {
+        const status = this.controller.columns.find((column) => column.valuePath === 'status');
+
+        assert.deepEqual(
+            status.filterOptions.map(({ value }) => value),
+            ['active', 'inactive', 'suspended']
+        );
     });
 });
 

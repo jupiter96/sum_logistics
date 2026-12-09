@@ -68,9 +68,13 @@ Router.map(function () {
             this.route('virtual', { path: '/:slug' });
             this.route('organizations', function () {
                 this.route('index', { path: '/' });
+                this.route('overview');
+                this.route('new');
+                this.route('archived');
                 this.route('details', { path: '/:public_id' }, function () {
                     this.route('index', { path: '/' });
                     this.route('users');
+                    this.route('invitations');
                     this.route('extensions');
                     this.route('activity');
                     this.route('settings');

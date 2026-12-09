@@ -1,6 +1,8 @@
 import Controller from '@ember/controller';
 import { action } from '@ember/object';
 import { inject as service } from '@ember/service';
+import { formatDay } from '@summit_logistics/console/utils/dashboard-statistics';
+import { dayOf } from '@summit_logistics/console/utils/organization-admin';
 
 export default class ConsoleAdminOrganizationsDetailsIndexController extends Controller {
     @service router;
@@ -27,6 +29,10 @@ export default class ConsoleAdminOrganizationsDetailsIndexController extends Con
 
     get statusLabel() {
         return this.organization?.statusLabel || this.organization?.status || 'active';
+    }
+
+    get trialEnd() {
+        return formatDay(dayOf(this.organization?.trial_ends_at));
     }
 
     get onboardingState() {

@@ -1,0 +1,18 @@
+<div class="sl-page-tabs-row" ...attributes>
+    <nav class="sl-tabs sl-page-tabs" aria-label="Organizations" data-test-organizations-nav>
+        {{#each this.tabs as |tab|}}
+            <LinkTo
+                @route={{tab.route}}
+                @query={{tab.query}}
+                class="sl-tab {{if tab.active 'is-active'}}"
+                aria-current={{if tab.active "page"}}
+                data-test-organizations-tab={{tab.id}}
+            >
+                {{tab.label}}
+                {{#if tab.count}}
+                    <span class="sl-tab-count">{{tab.count}}</span>
+                {{/if}}
+            </LinkTo>
+        {{/each}}
+    </nav>
+</div>

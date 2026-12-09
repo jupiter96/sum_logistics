@@ -1,0 +1,12 @@
+<Select
+    @options={{this.options}}
+    @optionValue="value"
+    @optionLabel="label"
+    @value={{@value}}
+    @placeholder={{unless @anyLabel "Select a role"}}
+    @onSelect={{@onSelect}}
+    class="w-full"
+    aria-label="Role"
+    data-test-role-select
+    ...attributes
+/>

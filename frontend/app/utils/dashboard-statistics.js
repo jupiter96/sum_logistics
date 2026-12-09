@@ -233,6 +233,18 @@ export function formatDay(day, { short = false } = {}) {
 }
 
 /**
+ * The month of a calendar day ("2026-12-07"): "December 2026", or "Dec" when short.
+ */
+export function formatMonth(day, { short = false } = {}) {
+    const date = new Date(`${String(day ?? '').slice(0, 10)}T00:00:00Z`);
+    if (Number.isNaN(date.getTime())) {
+        return null;
+    }
+
+    return new Intl.DateTimeFormat(undefined, short ? { month: 'short', timeZone: 'UTC' } : { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
+}
+
+/**
  * "AZ" for "Acme Zone", "N" for "Nora": the letters of an avatar without a picture.
  */
 export function initials(name) {

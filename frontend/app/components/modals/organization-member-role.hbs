@@ -1,0 +1,8 @@
+<Modal::Default @modalIsOpened={{@modalIsOpened}} @options={{@options}} @confirm={{@onConfirm}} @decline={{@onDecline}}>
+    <div class="modal-body-container pt-0i text-sm text-gray-900 dark:text-white">
+        <p class="mb-3">The role of <strong>{{@options.person}}</strong> in {{@options.organization.name}}.</p>
+        <InputGroup @name="Role">
+            <Admin::Organizations::RoleSelect @organization={{@options.organization.public_id}} @value={{@options.role}} @onSelect={{@options.selectRole}} />
+        </InputGroup>
+    </div>
+</Modal::Default>

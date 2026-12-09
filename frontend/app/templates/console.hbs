@@ -11,7 +11,9 @@
     <Layout::Main class={{this.currentRouteClass}}>
         <Layout::Sidebar />
         <Layout::Section>
-            {{outlet}}
+            <ClosedOrganization @onSwitch={{this.switchOrganization}}>
+                {{outlet}}
+            </ClosedOrganization>
         </Layout::Section>
         <ResourceContextPanel />
         <DocsPanel />

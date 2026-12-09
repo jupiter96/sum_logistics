@@ -4,6 +4,7 @@ import { inject as service } from '@ember/service';
 import { action } from '@ember/object';
 import { later } from '@ember/runloop';
 import window from 'ember-window-mock';
+import rowMenuPosition from '@summit_logistics/console/utils/row-menu-position';
 
 export default class ConsoleAdminOrganizationsDetailsUsersController extends Controller {
     @service intl;
@@ -12,17 +13,26 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
     @service notifications;
     @service modalsManager;
     @service session;
+    @service organizationActions;
 
     @tracked nestedPage = 1;
     @tracked nestedLimit = 20;
     @tracked nestedSort = '-created_at';
     @tracked nestedQuery = '';
+    @tracked nestedStatus = '';
+    @tracked nestedRole = '';
     @tracked company;
     @tracked table;
 
-    queryParams = ['nestedPage', 'nestedLimit', 'nestedSort', 'nestedQuery'];
-    actionButtons = [];
+    queryParams = ['nestedPage', 'nestedLimit', 'nestedSort', 'nestedQuery', 'nestedStatus', 'nestedRole'];
+    actionButtons = [{ text: 'Add Member', icon: 'user-plus', type: 'primary', size: 'sm', onClick: this.addMember }];
     bulkActions = [];
+    statusOptions = [
+        { value: '', label: 'Any status' },
+        { value: 'active', label: 'Active' },
+        { value: 'pending', label: 'Pending' },
+        { value: 'inactive', label: 'Inactive' },
+    ];
 
     get sort() {
         return this.nestedSort;
@@ -39,7 +49,7 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
             cellComponent: 'table/cell/identity',
             resourceType: 'user',
             mediaPath: 'avatar_url',
-            statusPath: 'status',
+            statusPath: 'membership.status',
             sticky: true,
             resizable: true,
             sortable: true,
@@ -49,7 +59,8 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
         },
         {
             label: this.intl.t('common.role'),
-            valuePath: 'role_name',
+            valuePath: 'membership.role_name',
+            cellComponent: 'admin/table/cell/member-role',
             resizable: true,
         },
         {
@@ -68,8 +79,16 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
         },
         {
             label: this.intl.t('common.status'),
-            valuePath: 'status',
+            valuePath: 'membership.status',
+            sortParam: 'status',
             cellComponent: 'table/cell/status',
+            resizable: true,
+            sortable: true,
+        },
+        {
+            label: 'Joined',
+            valuePath: 'membership.joined',
+            sortParam: 'joined_at',
             resizable: true,
             sortable: true,
         },
@@ -96,6 +115,7 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
             ddButtonText: false,
             ddButtonIcon: 'ellipsis-h',
             ddButtonIconPrefix: 'fas',
+            calculatePosition: rowMenuPosition,
             ddMenuLabel: 'User Actions',
             cellClassNames: 'overflow-visible',
             wrapperClass: 'flex items-center justify-end mx-2',
@@ -130,6 +150,11 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
                     fn: this.deactivateUser,
                 },
                 {
+                    label: 'Change Role',
+                    icon: 'user-shield',
+                    fn: this.changeRole,
+                },
+                {
                     label: 'Transfer Ownership',
                     icon: 'crown',
                     fn: this.transferOwnership,
@@ -148,6 +173,24 @@ export default class ConsoleAdminOrganizationsDetailsUsersController extends Con
             sticky: 'right',
         },
     ];
+
+    @action addMember() {
+        return this.organizationActions.addMember(this.company);
+    }
+
+    @action changeRole(user) {
+        return this.organizationActions.changeRole(this.company, user);
+    }
+
+    @action filterByStatus(status) {
+        this.nestedStatus = status;
+        this.nestedPage = 1;
+    }
+
+    @action filterByRole(role) {
+        this.nestedRole = role;
+        this.nestedPage = 1;
+    }
 
     @action async impersonateUser(user) {
         try {

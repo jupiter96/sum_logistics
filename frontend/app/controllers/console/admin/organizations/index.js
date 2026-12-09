@@ -1,9 +1,10 @@
 import Controller from '@ember/controller';
 import { tracked } from '@glimmer/tracking';
 import { inject as service } from '@ember/service';
-import { action } from '@ember/object';
+import { action, set } from '@ember/object';
 import { filter } from '@ember/object/computed';
 import window from 'ember-window-mock';
+import rowMenuPosition from '@summit_logistics/console/utils/row-menu-position';
 
 /**
  * Controller for managing organizations in the admin console.
@@ -20,6 +21,7 @@ export default class ConsoleAdminOrganizationsController extends Controller {
     @service notifications;
     @service fetch;
     @service session;
+    @service organizationActions;
 
     /**
      * The search query param value.
@@ -150,11 +152,13 @@ export default class ConsoleAdminOrganizationsController extends Controller {
 
     get bulkActions() {
         return [
-            {
-                label: 'Export selected',
-                icon: 'long-arrow-up',
-                fn: this.exportOrganization,
-            },
+            { label: 'Export selected', icon: 'long-arrow-up', fn: this.exportOrganization },
+            { separator: true },
+            { label: 'Activate', icon: 'circle-check', fn: () => this.setSelectedStatus('active') },
+            { label: 'Mark as inactive', icon: 'circle-pause', fn: () => this.setSelectedStatus('inactive') },
+            { label: 'Suspend', icon: 'ban', fn: () => this.setSelectedStatus('suspended') },
+            { separator: true },
+            { label: 'Archive', icon: 'box-archive', class: 'text-red-600', fn: this.archiveSelected },
         ];
     }
 
@@ -187,9 +191,8 @@ export default class ConsoleAdminOrganizationsController extends Controller {
             filterComponent: 'filter/select',
             filterOptions: [
                 { label: 'Active', value: 'active' },
-                { label: 'Pending', value: 'pending' },
+                { label: 'Inactive', value: 'inactive' },
                 { label: 'Suspended', value: 'suspended' },
-                { label: 'Disabled', value: 'disabled' },
             ],
             cellComponent: 'table/cell/status',
         },
@@ -289,6 +292,7 @@ export default class ConsoleAdminOrganizationsController extends Controller {
             ddButtonText: false,
             ddButtonIcon: 'ellipsis-h',
             ddButtonIconPrefix: 'fas',
+            calculatePosition: rowMenuPosition,
             ddMenuLabel: 'Organization Actions',
             cellClassNames: 'overflow-visible',
             wrapperClass: 'flex items-center justify-end mx-2',
@@ -306,6 +310,11 @@ export default class ConsoleAdminOrganizationsController extends Controller {
                     fn: this.openActivity,
                 },
                 {
+                    label: 'Edit',
+                    icon: 'edit',
+                    fn: this.editOrganization,
+                },
+                {
                     label: 'Impersonate Owner',
                     icon: 'user-secret',
                     fn: this.impersonateOwner,
@@ -319,6 +328,30 @@ export default class ConsoleAdminOrganizationsController extends Controller {
                     label: 'Copy UUID',
                     icon: 'fingerprint',
                     fn: (company) => this.copyId(company.uuid, 'UUID'),
+                },
+                {
+                    separator: true,
+                },
+                {
+                    label: 'Activate',
+                    icon: 'circle-check',
+                    fn: (company) => this.organizationActions.setStatus(company, 'active'),
+                },
+                {
+                    label: 'Mark as Inactive',
+                    icon: 'circle-pause',
+                    fn: (company) => this.organizationActions.setStatus(company, 'inactive'),
+                },
+                {
+                    label: 'Suspend',
+                    icon: 'ban',
+                    fn: (company) => this.organizationActions.setStatus(company, 'suspended'),
+                },
+                {
+                    label: 'Archive',
+                    icon: 'box-archive',
+                    class: 'text-red-600',
+                    fn: (company) => this.organizationActions.archive(company),
                 },
             ],
         },
@@ -385,6 +418,31 @@ export default class ConsoleAdminOrganizationsController extends Controller {
 
     @action openActivity(company) {
         this.router.transitionTo('console.admin.organizations.details.activity', company.public_id);
+    }
+
+    @action newOrganization() {
+        this.router.transitionTo('console.admin.organizations.new');
+    }
+
+    @action editOrganization(company) {
+        return this.organizationActions.edit(company);
+    }
+
+    @action setSelectedStatus(status) {
+        return this.organizationActions.setStatuses([...this.selectedOrganizations], status, this.refreshSelection);
+    }
+
+    @action archiveSelected() {
+        return this.organizationActions.archiveAll([...this.selectedOrganizations], this.refreshSelection);
+    }
+
+    /**
+     * Reloads the list with nothing selected: the records keep their checks otherwise.
+     */
+    @action refreshSelection() {
+        [...this.selectedOrganizations].forEach((organization) => set(organization, 'checked', false));
+
+        return this.router.refresh();
     }
 
     @action async impersonateOwner(company) {

@@ -106,6 +106,55 @@ module('Unit | Controller | console/admin/organizations/details/users', function
         assert.strictEqual(this.controller.columns.find((column) => column.valuePath === 'oauth_providers').cellComponent, 'admin/table/cell/oauth-providers');
     });
 
+    test('the role and status shown are those in this organization', function (assert) {
+        const column = (path) => this.controller.columns.find(({ valuePath }) => valuePath === path);
+
+        assert.strictEqual(column('membership.role_name').cellComponent, 'admin/table/cell/member-role');
+        assert.strictEqual(column('membership.status').cellComponent, 'table/cell/status');
+        assert.strictEqual(column('membership.status').sortParam, 'status', 'sorted by the name the API knows');
+        assert.strictEqual(column('membership.joined').sortParam, 'joined_at');
+        assert.strictEqual(column('name').statusPath, 'membership.status');
+    });
+
+    test('members are filtered by status and role, from the first page', function (assert) {
+        this.controller.nestedPage = 4;
+        this.controller.filterByStatus('pending');
+        assert.strictEqual(this.controller.nestedStatus, 'pending');
+        assert.strictEqual(this.controller.nestedPage, 1);
+
+        this.controller.nestedPage = 4;
+        this.controller.filterByRole('role_1');
+        assert.strictEqual(this.controller.nestedRole, 'role_1');
+        assert.strictEqual(this.controller.nestedPage, 1);
+
+        for (const param of ['nestedStatus', 'nestedRole']) {
+            assert.true(this.controller.queryParams.includes(param));
+        }
+    });
+
+    test('members are added and given roles through organization-actions', function (assert) {
+        const calls = [];
+        this.controller.organizationActions = {
+            addMember: (...args) => calls.push(['addMember', ...args]),
+            changeRole: (...args) => calls.push(['changeRole', ...args]),
+        };
+
+        const [add] = this.controller.actionButtons;
+        assert.strictEqual(add.text, 'Add Member');
+        add.onClick();
+
+        const user = { uuid: 'user_1' };
+        this.controller.columns
+            .at(-1)
+            .actions.find((action) => action.label === 'Change Role')
+            .fn(user);
+
+        assert.deepEqual(calls, [
+            ['addMember', this.controller.company],
+            ['changeRole', this.controller.company, user],
+        ]);
+    });
+
     test('sort proxies the nested sort query param', function (assert) {
         assert.strictEqual(this.controller.sort, '-created_at');
 

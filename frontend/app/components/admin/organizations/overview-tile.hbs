@@ -1,0 +1,12 @@
+<span class="sl-stats-tile-top">
+    <span class="sl-stats-tile-icon"><FaIcon @icon={{@tile.icon}} /></span>
+    <span class="sl-stats-tile-label">{{@tile.label}}</span>
+</span>
+<span class="sl-stats-tile-value" data-test-overview-tile-value>{{@tile.value}}</span>
+{{#if @tile.delta}}
+    <span class="sl-stats-tile-delta is-{{@tile.direction}}">
+        <span class="sl-stats-delta-chip"><FaIcon @icon={{@tile.deltaIcon}} />{{@tile.delta}}</span>
+        <span class="sl-stats-delta-text">{{@tile.deltaText}}</span>
+    </span>
+{{/if}}
+<span class="sl-stats-tile-foot">{{@tile.foot}}</span>

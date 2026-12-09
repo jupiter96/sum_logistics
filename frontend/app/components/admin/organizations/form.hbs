@@ -1,0 +1,53 @@
+<div class="sl-form" data-test-organization-form ...attributes>
+    <InputGroup @name="Organization name" @value={{@draft.name}} @required={{true}} maxlength="191" data-test-organization-name />
+    <InputGroup @name="Description">
+        <textarea class="form-input w-full" rows="2" maxlength="255" aria-label="Description" data-test-organization-description {{on "input" (fn @draft.input "description")}}>{{@draft.original.description}}</textarea>
+    </InputGroup>
+    <div class="sl-form-grid">
+        <InputGroup @name="Type" @value={{@draft.type}} @placeholder="e.g. shipper, carrier" maxlength="100" data-test-organization-type />
+        <InputGroup @name="Website" @type="url" @value={{@draft.website_url}} @placeholder="https://" maxlength="255" data-test-organization-website />
+        <InputGroup @name="Phone">
+            <PhoneInput @value={{@draft.phone}} @onInput={{fn @draft.set "phone"}} class="form-input w-full" />
+        </InputGroup>
+        <InputGroup @name="Country">
+            <CountrySelect @value={{@draft.country}} @onChange={{fn @draft.set "country"}} @allowClear={{true}} @triggerClass="w-full" />
+        </InputGroup>
+        <InputGroup @name="Time zone">
+            <div class="fleetbase-power-select ember-model-select">
+                <PowerSelect
+                    @options={{this.timezones}}
+                    @selected={{@draft.timezone}}
+                    @onChange={{fn @draft.set "timezone"}}
+                    @searchEnabled={{true}}
+                    @allowClear={{true}}
+                    @renderInPlace={{true}}
+                    @placeholder="Select a time zone"
+                    @triggerClass="form-select form-input w-full"
+                    as |timezone|
+                >
+                    {{timezone}}
+                </PowerSelect>
+            </div>
+        </InputGroup>
+        <InputGroup @name="Currency">
+            <div class="fleetbase-power-select ember-model-select">
+                <PowerSelect
+                    @options={{this.currencies}}
+                    @selected={{this.currency}}
+                    @onChange={{this.selectCurrency}}
+                    @searchEnabled={{true}}
+                    @searchField="label"
+                    @allowClear={{true}}
+                    @renderInPlace={{true}}
+                    @placeholder="Select a currency"
+                    @triggerClass="form-select form-input w-full"
+                    as |currency|
+                >
+                    {{currency.label}}
+                </PowerSelect>
+            </div>
+        </InputGroup>
+        <InputGroup @name="Plan" @value={{@draft.plan}} @placeholder="e.g. starter" maxlength="100" data-test-organization-plan />
+        <InputGroup @name="Trial ends on" @type="date" @value={{@draft.trial_ends_at}} @helpText="The last day of the trial. Leave blank if there is none." data-test-organization-trial />
+    </div>
+</div>

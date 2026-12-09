@@ -4,7 +4,7 @@ import { click, find, findAll, focus, blur, render, triggerEvent, triggerKeyEven
 import { hbs } from 'ember-cli-htmlbars';
 import DashboardStatisticsTrendChartComponent from '@summit_logistics/console/components/dashboard/statistics/trend-chart';
 import { captureComponent } from '@summit_logistics/console/tests/helpers/capture-component';
-import { formatDay } from '@summit_logistics/console/utils/dashboard-statistics';
+import { formatDay, formatMonth } from '@summit_logistics/console/utils/dashboard-statistics';
 
 const LABELS = ['2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-05', '2026-12-06', '2026-12-07'];
 const LINES = [
@@ -45,6 +45,28 @@ module('Integration | Component | dashboard/statistics/trend-chart', function (h
         assert.dom('[data-test-trend-chart-legend] li').exists({ count: 2 });
         assert.dom('[data-test-trend-chart-legend] li:first-child').containsText('Orders created').containsText('39');
         assert.dom('[data-test-trend-chart-legend] li:last-child').containsText('29');
+    });
+
+    test('by month, with a control of the page beside the table button', async function (assert) {
+        this.set('labels', ['2026-10-01', '2026-11-01', '2026-12-01']);
+        this.set('series', [{ key: 'created', label: 'New', kind: 'column', color: 'series-1', values: [1, 0, 2] }]);
+        await render(
+            hbs`<Dashboard::Statistics::TrendChart @title="New per month" @unit="month" @labels={{this.labels}} @series={{this.series}} @format="number"><b data-test-control></b></Dashboard::Statistics::TrendChart>`
+        );
+
+        assert.dom('.sl-chart-tools [data-test-control]').exists();
+        assert.deepEqual(
+            findAll('.sl-chart-x span').map((tick) => tick.textContent.trim()),
+            ['2026-10-01', '2026-11-01', '2026-12-01'].map((day) => formatMonth(day, { short: true }))
+        );
+        assert.dom('[data-test-trend-chart-plot]').hasAttribute('aria-label', /read each month\.$/);
+
+        await triggerKeyEvent('[data-test-trend-chart-plot]', 'keydown', 'End');
+        assert.dom('[data-test-trend-chart-tooltip]').containsText(formatMonth('2026-12-01')).containsText('2');
+
+        await click('[data-test-trend-chart-toggle]');
+        assert.dom('[data-test-trend-chart-table] thead th').hasText('Month');
+        assert.dom('[data-test-trend-chart-table] tbody th').hasText(formatMonth('2026-10-01'));
     });
 
     test('the axes: a rounded scale and a few day labels', async function (assert) {

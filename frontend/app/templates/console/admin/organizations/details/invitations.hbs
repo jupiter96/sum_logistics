@@ -1,0 +1,32 @@
+{{page-title "Invitations"}}
+
+<div class="mx-auto flex w-full max-w-7xl flex-col gap-4 p-4 md:p-6">
+    <section class="sl-stats-card sl-org-table-card">
+        <div class="sl-card-head">
+            <div>
+                <h2 class="sl-card-title">Invitations</h2>
+                <p class="sl-card-subtitle">People who have been emailed an invitation and have not accepted it yet.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <Button @icon="refresh" @size="sm" @helpText={{t "common.refresh"}} @onClick={{this.refresh}} />
+                <Button @icon="envelope" @type="primary" @size="sm" @text="Invite" @onClick={{this.invite}} />
+            </div>
+        </div>
+        <Layout::Section::Body>
+            <Table
+                @rows={{@model.invitations}}
+                @columns={{this.columns}}
+                @emptyStateComponent={{component
+                    "table/empty-state"
+                    variant="compact"
+                    icon="envelope"
+                    title="No open invitations"
+                    description="Everyone invited to this organization has accepted or been revoked."
+                    primaryText="Invite"
+                    primaryIcon="envelope"
+                    primaryAction=this.invite
+                }}
+            />
+        </Layout::Section::Body>
+    </section>
+</div>

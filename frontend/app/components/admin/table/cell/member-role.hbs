@@ -1,0 +1,6 @@
+<div class="flex items-center gap-2">
+    <span class="truncate" data-test-member-role>{{n-a @row.membership.role_name}}</span>
+    {{#if @row.membership.is_owner}}
+        <Badge @status="info" @hideStatusDot={{true}} data-test-member-owner>Owner</Badge>
+    {{/if}}
+</div>
